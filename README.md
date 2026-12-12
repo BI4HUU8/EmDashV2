@@ -1,4 +1,4 @@
-
+   npm run dev   
    npm run build   
 
    npm run export:shop    
@@ -9,11 +9,6 @@
 
 Запустіть сайт і адмінку локально:
 
-```bash
-npm run dev:no-password
-```
-
-
 ```text
 http://localhost:4321/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin
 ```
@@ -22,6 +17,19 @@ Dev bypass працює лише в режимі розробки. Зібран�
 
 Сервер слухає лише `127.0.0.1` і не доступний з локальної мережі. Для входу в адмінку без passkey під час розробки відкрийте:
 Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash runs database migrations and applies the marketing seed during setup. The site is available at http://localhost:4321.
+
+## Стилі сайту з адмінки
+
+**Admin → Plugins → Site theme → Settings** змінює вигляд сайту без редагування коду:
+
+- кольори (фон, картки, текст, кнопки, акцент, темні панелі) — окремо для світлої і темної теми;
+- шрифти: системні набори, власний `font-family` або посилання на Google Fonts / Bunny Fonts;
+- розмір тексту, насиченість заголовків, заокруглення кутів, відстань між блоками, ширина контенту, світіння панелей;
+- поле «Додатковий CSS» для довільних правил.
+
+Порожнє поле залишає значення з `src/styles/theme.css`. Перемикач «Застосовувати ці налаштування» тимчасово вимикає всі зміни. Під час `npm run dev` зміни видно після оновлення сторінки; статичний експорт треба перезібрати.
+
+Схема полів — `src/plugins/theme-settings.mjs`, перетворення на CSS-змінні з перевіркою значень — `src/utils/theme.ts`.
 
 ## Customizing the design
 

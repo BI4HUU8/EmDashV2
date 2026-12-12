@@ -6,8 +6,10 @@ import { fileURLToPath } from "node:url";
 import emdash, { local } from "emdash/astro";
 import { sqlite } from "emdash/db";
 import { Features } from "lightningcss";
+import { themeSettingsSchema } from "./src/plugins/theme-settings.mjs";
 
 const shopPluginEntrypoint = fileURLToPath(new URL("./src/plugins/shop.ts", import.meta.url));
+const themePluginEntrypoint = fileURLToPath(new URL("./src/plugins/theme.ts", import.meta.url));
 
 export default defineConfig({
 	output: "static",
@@ -103,6 +105,14 @@ export default defineConfig({
 							default: "https://crm-public.be4huu.workers.dev/api/public/order",
 						},
 					},
+				},
+				{
+					id: "site-theme",
+					version: "1.0.0",
+					entrypoint: themePluginEntrypoint,
+					format: "standard",
+					capabilities: [],
+					settingsSchema: themeSettingsSchema,
 				},
 			],
 		}),

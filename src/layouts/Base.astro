@@ -4,6 +4,7 @@ import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead, Image } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import { resolvePublicSiteUrl, resolveSiteIdentity } from "../utils/site";
+import { getSiteTheme } from "../utils/theme";
 import "../styles/tokens.css";
 import "../styles/theme.css";
 
@@ -20,13 +21,20 @@ interface Props {
 
 const { title, pageTitle, description, image, canonical, robots, structuredData, content } =
 	Astro.props;
-const [settingsResult, menuResult, footerProductResult, footerCompanyResult, footerSupportResult] =
-	await Promise.all([
+const [
+	settingsResult,
+	menuResult,
+	footerProductResult,
+	footerCompanyResult,
+	footerSupportResult,
+	siteTheme,
+] = await Promise.all([
 		getSiteSettingsWithCacheHint(),
 		getMenuWithCacheHint("primary"),
 		getMenuWithCacheHint("footer_product"),
 		getMenuWithCacheHint("footer_company"),
 		getMenuWithCacheHint("footer_support"),
+		getSiteTheme(),
 	]);
 
 if (Astro.cache?.enabled) {
@@ -127,8 +135,27 @@ const wordmarkLength = [...siteTitle].length;
 				<meta name="twitter:image" content={siteLogoImage.src} />
 			</>
 		)}
-		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#0c0b0a" media="(prefers-color-scheme: dark)" />
+		<meta
+			name="theme-color"
+			content={siteTheme.themeColor.light ?? "#ffffff"}
+			media="(prefers-color-scheme: light)"
+		/>
+		<meta
+			name="theme-color"
+			content={siteTheme.themeColor.dark ?? "#0c0b0a"}
+			media="(prefers-color-scheme: dark)"
+		/>
+		{siteTheme.fontStylesheetUrl && (
+			<>
+				<link rel="preconnect" href={new URL(siteTheme.fontStylesheetUrl).origin} />
+				{siteTheme.fontStylesheetUrl.startsWith("https://fonts.googleapis.com/") && (
+					<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+				)}
+				<link rel="stylesheet" href={siteTheme.fontStylesheetUrl} />
+			</>
+		)}
+		{/* Style settings from Admin → Plugins → Site theme (src/utils/theme.ts). */}
+		{siteTheme.css && <style is:inline id="site-theme" set:html={siteTheme.css} />}
 		{structuredDataJson && (
 			<script type="application/ld+json" set:html={structuredDataJson} />
 		)}
@@ -146,6 +173,10 @@ const wordmarkLength = [...siteTitle].length;
 		</script>
 	</head>
 	<body>
+		{/* Editor CSS sits after every stylesheet Astro adds to <head>, so it wins ties. */}
+		{siteTheme.customCss && (
+			<style is:inline id="site-theme-custom" set:html={siteTheme.customCss} />
+		)}
 		<EmDashBodyStart page={pageCtx} />
 		<a href="#main" class="skip-link">Skip to content</a>
 		<header class="site-header">
