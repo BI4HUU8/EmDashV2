@@ -6,10 +6,12 @@ import { fileURLToPath } from "node:url";
 import emdash, { local } from "emdash/astro";
 import { sqlite } from "emdash/db";
 import { Features } from "lightningcss";
-import { themeSettingsSchema } from "./src/plugins/theme-settings.mjs";
 
 const shopPluginEntrypoint = fileURLToPath(new URL("./src/plugins/shop.ts", import.meta.url));
 const themePluginEntrypoint = fileURLToPath(new URL("./src/plugins/theme.ts", import.meta.url));
+const themeAdminEntrypoint = fileURLToPath(
+	new URL("./src/plugins/theme-admin/index.tsx", import.meta.url),
+);
 
 export default defineConfig({
 	output: "static",
@@ -111,9 +113,10 @@ export default defineConfig({
 					id: "site-theme",
 					version: "1.0.0",
 					entrypoint: themePluginEntrypoint,
-					format: "standard",
-					capabilities: [],
-					settingsSchema: themeSettingsSchema,
+					// Native, so the plugin can ship its React admin page.
+					format: "native",
+					adminEntry: themeAdminEntrypoint,
+					adminPages: [{ path: "/", label: "Тема сайту", icon: "palette" }],
 				},
 			],
 		}),
