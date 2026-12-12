@@ -1,0 +1,73 @@
+---
+import type { BlockComponentProps } from "emdash/ui";
+import type { PageContentBlock } from "../../../emdash-env";
+import { toParagraphs } from "../../utils/text";
+import SectionHeader from "../SectionHeader.astro";
+
+type StepsBlock = Extract<PageContentBlock, { _type: "marketing_steps" }>;
+type Props = BlockComponentProps<StepsBlock>;
+
+const { value } = Astro.props;
+const { anchor_id, eyebrow, headline, subheadline, steps } = value;
+---
+
+<section id={anchor_id || undefined} class="container section">
+	<SectionHeader {eyebrow} {headline} {subheadline} />
+	<ol class="steps" role="list" style={`--steps: ${Math.min(steps.length, 4)}`}>
+		{steps.map((step, index) => (
+			<li class="card steps__item">
+				<span class="display steps__number" aria-hidden="true">
+					{String(index + 1).padStart(2, "0")}
+				</span>
+				<h3 class="steps__title">{step.title}</h3>
+				{toParagraphs(step.description).map((paragraph) => (
+					<p class="steps__text">{paragraph}</p>
+				))}
+			</li>
+		))}
+	</ol>
+</section>
+
+<style>
+	.steps {
+		display: grid;
+		grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+		gap: 16px;
+		list-style: none;
+	}
+
+	.steps__item {
+		padding: clamp(24px, 2.4vw, 32px);
+	}
+
+	.steps__number {
+		display: block;
+		font-size: clamp(40px, 4vw, 56px);
+		line-height: 1;
+		color: var(--color-muted);
+	}
+
+	.steps__title {
+		margin-block-start: 28px;
+		font-size: 18px;
+	}
+
+	.steps__text {
+		margin-block-start: 10px;
+		font-size: 15px;
+		color: var(--color-text-secondary);
+		text-wrap: pretty;
+	}
+
+	@media (max-width: 960px) {
+		.steps {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 640px) {
+		.steps {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

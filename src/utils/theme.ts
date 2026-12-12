@@ -1,6 +1,8 @@
 import { getPluginSettings } from "emdash";
 import {
 	FONT_PRESETS,
+	FOOTER_VARIANTS,
+	HEADER_VARIANTS,
 	RADIUS_PRESETS,
 	SPACING_PRESETS,
 	THEME_COLOR_TOKENS,
@@ -15,6 +17,10 @@ export interface SiteTheme {
 	customCss: string;
 	/** A validated Google Fonts / Bunny Fonts stylesheet URL. */
 	fontStylesheetUrl: string | null;
+	/** Header layout, a key of HEADER_VARIANTS. */
+	header: string;
+	/** Footer layout, a key of FOOTER_VARIANTS. */
+	footer: string;
 	/** Hex page backgrounds for the theme-color meta tags. */
 	themeColor: { light: string | null; dark: string | null };
 }
@@ -23,6 +29,8 @@ const EMPTY_THEME: SiteTheme = {
 	css: "",
 	customCss: "",
 	fontStylesheetUrl: null,
+	header: "glass",
+	footer: "columns",
 	themeColor: { light: null, dark: null },
 };
 
@@ -79,8 +87,16 @@ function escapeStyleText(css: string): string {
 	return css.replace(/</g, "\\3c ");
 }
 
+function pickVariant(value: unknown, variants: Record<string, string>, fallback: string): string {
+	const key = str(value);
+	return key && Object.hasOwn(variants, key) ? key : fallback;
+}
+
 export function buildSiteTheme(settings: Record<string, unknown>): SiteTheme {
-	if (settings.enabled === false) return EMPTY_THEME;
+	// Layouts are structural, so they apply even when the style overrides are off.
+	const header = pickVariant(settings.headerStyle, HEADER_VARIANTS, EMPTY_THEME.header);
+	const footer = pickVariant(settings.footerStyle, FOOTER_VARIANTS, EMPTY_THEME.footer);
+	if (settings.enabled === false) return { ...EMPTY_THEME, header, footer };
 
 	const declarations: string[] = [];
 	const darkOnly: string[] = [];
@@ -162,6 +178,8 @@ export function buildSiteTheme(settings: Record<string, unknown>): SiteTheme {
 		css: blocks.join("\n"),
 		customCss: escapeStyleText(str(settings.customCss)),
 		fontStylesheetUrl: sanitizeFontUrl(settings.fontStylesheetUrl),
+		header,
+		footer,
 		themeColor: { light: bgLight, dark: bgDark ? hex(bgDark) : bgLight },
 	};
 }

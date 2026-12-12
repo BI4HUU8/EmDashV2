@@ -7,6 +7,7 @@ import { resolvePublicSiteUrl, resolveSiteIdentity } from "../utils/site";
 import { getSiteTheme } from "../utils/theme";
 import "../styles/tokens.css";
 import "../styles/theme.css";
+import "../styles/layout-variants.css";
 
 interface Props {
 	title?: string;
@@ -179,7 +180,7 @@ const wordmarkLength = [...siteTitle].length;
 		)}
 		<EmDashBodyStart page={pageCtx} />
 		<a href="#main" class="skip-link">Skip to content</a>
-		<header class="site-header">
+		<header class={`site-header header--${siteTheme.header}`}>
 			<div class="nav">
 				<a href="/" class="nav__logo">
 					{
@@ -272,7 +273,7 @@ const wordmarkLength = [...siteTitle].length;
 			<slot />
 		</main>
 
-		<footer class="site-footer">
+		<footer class={`site-footer footer--${siteTheme.footer}`}>
 			<div class="container">
 				<div class="footer__grid">
 					<div class="footer__brand">

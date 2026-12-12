@@ -29,6 +29,20 @@ Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash r
 
 Порожнє поле залишає значення з `src/styles/theme.css`. Перемикач «Застосовувати ці налаштування» тимчасово вимикає всі зміни. Під час `npm run dev` зміни видно після оновлення сторінки; статичний експорт треба перезібрати.
 
+### Шапка і підвал
+
+У тих самих налаштуваннях **Вигляд шапки** має 5 варіантів: скляна капсула, суцільна смуга, логотип по центру, мінімальний, темна капсула. **Вигляд підвалу** має 3: колонки з великим логотипом, простий по центру, темна панель. Розмітка, меню і перемикач теми спільні, варіанти відрізняються лише класами в `src/styles/layout-variants.css`.
+
+### Додаткові блоки
+
+**Add block → Marketing** містить 10 нових блоків: Steps (кроки), Team (команда), Gallery (галерея), Bento grid, Timeline (історія або roadmap), Comparison (порівняння), Quote (цитата), Card grid (картки з посиланнями), Banner (оголошення) і Video (YouTube або Vimeo). Вони використовують ті самі токени й класи, що й решта сайту (`.card`, `.sheet`, `.media`, `.section-headline`), тож налаштування Site theme діють і на них. Компоненти лежать у `src/components/blocks/`, спільний заголовок секції — у `src/components/SectionHeader.astro`.
+
+Щоб додати блоки в наявну базу без зміни контенту:
+
+```bash
+npx emdash seed seed/migrations/marketing-extra.json --no-content --on-conflict update
+```
+
 Схема полів — `src/plugins/theme-settings.mjs`, перетворення на CSS-змінні з перевіркою значень — `src/utils/theme.ts`.
 
 ## Customizing the design

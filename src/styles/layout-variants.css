@@ -1,0 +1,243 @@
+/*
+  layout-variants.css -- header and footer layouts.
+
+  Every variant keeps the markup, menu script and theme switch from
+  Base.astro and changes only the look, through a class on the element:
+  .header--{glass|solid|centered|minimal|night} on .site-header and
+  .footer--{columns|simple|night} on .site-footer. Pick one in
+  Admin → Plugins → Site theme → Settings.
+
+  Selectors start with the element class plus the variant class, so they
+  outrank Base.astro's scoped rules whatever order the stylesheets load in.
+  The default variants (glass, columns) need no rules here.
+*/
+
+/* ---------- Header: solid bar ---------- */
+
+.site-header.header--solid {
+	padding: 0;
+	background: var(--color-surface);
+	box-shadow: var(--shadow-sm);
+	pointer-events: auto;
+}
+
+.site-header.header--solid .nav {
+	width: min(100% - var(--gutter) * 2, var(--wide-width));
+	height: 68px;
+	padding-inline: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+.site-header.header--solid .nav__panel {
+	inset-inline: calc(var(--gutter) * -1 + 8px);
+}
+
+/* ---------- Header: centred logo, links below ---------- */
+
+.site-header.header--centered .nav {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	grid-template-areas:
+		". logo actions"
+		"links links links";
+	row-gap: 4px;
+	height: auto;
+	padding-block: 10px 12px;
+	padding-inline: 16px 10px;
+	border-radius: var(--radius-sheet);
+}
+
+.site-header.header--centered .nav__logo {
+	grid-area: logo;
+	justify-self: center;
+}
+
+.site-header.header--centered .nav__links {
+	grid-area: links;
+	justify-content: center;
+	flex-wrap: wrap;
+	row-gap: 6px;
+}
+
+.site-header.header--centered .nav__actions {
+	grid-area: actions;
+	justify-self: end;
+	margin-inline-start: 0;
+}
+
+/* Narrow screens move the links into the menu, so the bar returns to one row. */
+@media (max-width: 960px) {
+	.site-header.header--centered .nav {
+		display: flex;
+		height: 60px;
+		padding-block: 0;
+		padding-inline-start: 20px;
+		border-radius: var(--radius-full);
+	}
+
+	.site-header.header--centered .nav__actions {
+		margin-inline-start: auto;
+	}
+}
+
+/* ---------- Header: minimal, no surface ---------- */
+
+.site-header.header--minimal {
+	position: relative;
+	padding-block-start: 20px;
+	padding-inline: 0;
+}
+
+.site-header.header--minimal .nav {
+	padding-inline: 0;
+	background: none;
+	box-shadow: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+	width: min(100% - var(--gutter) * 2, var(--wide-width));
+}
+
+.site-header.header--minimal .nav__links a {
+	text-decoration: underline !important;
+	text-decoration-color: transparent !important;
+	text-underline-offset: 6px;
+	transition:
+		color var(--transition-fast),
+		text-decoration-color var(--transition-fast);
+}
+
+.site-header.header--minimal .nav__links a:hover {
+	text-decoration-color: currentColor !important;
+}
+
+/* ---------- Header: night pill ---------- */
+
+.site-header.header--night .nav {
+	background: color-mix(in srgb, var(--color-night) 92%, transparent);
+	color: var(--color-on-night);
+}
+
+.site-header.header--night :is(.nav__links, .nav__admin) {
+	color: var(--color-on-night-muted);
+}
+
+.site-header.header--night :is(.nav__links a, .nav__admin):hover {
+	color: var(--color-on-night);
+}
+
+.site-header.header--night :is(.nav__cart, .nav__menu-btn):hover,
+.site-header.header--night .nav__menu-btn[aria-expanded="true"] {
+	background: rgb(255 255 255 / 0.1);
+}
+
+.site-header.header--night :is(.nav__cart-count, .nav__cta) {
+	background: var(--color-on-night);
+	color: var(--color-night);
+}
+
+.site-header.header--night .nav__panel {
+	color: var(--color-text);
+}
+
+/* ---------- Footer: simple, centred ---------- */
+
+.site-footer.footer--simple {
+	padding-block-end: 32px;
+	text-align: center;
+}
+
+.site-footer.footer--simple .footer__grid {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 24px;
+}
+
+.site-footer.footer--simple .footer__tagline {
+	margin-inline: auto;
+}
+
+.site-footer.footer--simple .footer__heading {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.site-footer.footer--simple .footer__links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px 28px;
+}
+
+.site-footer.footer--simple .footer__legal {
+	justify-content: center;
+	margin-block-start: 40px;
+}
+
+.site-footer.footer--simple .footer__wordmark {
+	display: none;
+}
+
+/* ---------- Footer: night panel ---------- */
+
+.site-footer.footer--night {
+	width: min(100% - var(--sheet-inset) * 2, var(--sheet-max));
+	margin-inline: auto;
+	margin-block: calc(var(--section-space) / 2) var(--sheet-inset);
+	padding-block-start: calc(var(--section-space) * 0.75);
+	border-radius: var(--radius-sheet);
+	background: var(--glow-dusk), var(--color-night);
+	color: var(--color-on-night);
+}
+
+.site-footer.footer--night :is(.footer__tagline, .footer__heading, .footer__legal) {
+	color: var(--color-on-night-muted);
+}
+
+.site-footer.footer--night .footer__link {
+	color: color-mix(in srgb, var(--color-on-night) 82%, transparent);
+}
+
+.site-footer.footer--night :is(.footer__link:hover, .footer__powered a) {
+	color: var(--color-on-night);
+}
+
+.site-footer.footer--night .footer__powered a {
+	text-decoration-color: rgb(255 255 255 / 0.3);
+}
+
+.site-footer.footer--night .theme-switcher {
+	background: rgb(255 255 255 / 0.08);
+}
+
+.site-footer.footer--night .theme-btn {
+	color: var(--color-on-night-muted);
+}
+
+.site-footer.footer--night .theme-btn:hover,
+.site-footer.footer--night .theme-btn[aria-pressed="true"] {
+	color: var(--color-on-night);
+}
+
+.site-footer.footer--night .theme-btn[aria-pressed="true"] {
+	background: rgb(255 255 255 / 0.14);
+	box-shadow: none;
+}
+
+.site-footer.footer--night .footer__wordmark {
+	background: linear-gradient(
+		180deg,
+		color-mix(in srgb, var(--color-on-night) 14%, transparent),
+		color-mix(in srgb, var(--color-on-night) 3%, transparent) 75%
+	);
+	-webkit-background-clip: text;
+	background-clip: text;
+}

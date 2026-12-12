@@ -63,6 +63,7 @@ export default defineConfig({
 					"list",
 					"lock",
 					"map-pin",
+					"minus",
 					"pause",
 					"phone",
 					"play",

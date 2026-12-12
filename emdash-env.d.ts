@@ -242,7 +242,139 @@ export interface PageContentShopProductDetailV1Block {
 
 export type PageContentShopProductDetailBlock = PageContentShopProductDetailV1Block;
 
-export type PageContentBlock = PageContentMarketingHeroBlock | PageContentMarketingFeaturesBlock | PageContentMarketingTestimonialsBlock | PageContentMarketingPricingBlock | PageContentMarketingFaqBlock | PageContentMarketingLogosBlock | PageContentMarketingSplitBlock | PageContentMarketingStatsBlock | PageContentMarketingCtaBlock | PageContentMarketingContactBlock | PageContentMarketingTextBlock | PageContentMarketingCodeBlock | PageContentShopProductsBlock | PageContentShopCategoriesBlock | PageContentShopFeaturedBlock | PageContentShopBenefitsBlock | PageContentShopPromoBlock | PageContentShopProductDetailBlock;
+export interface PageContentMarketingStepsV1Block {
+  _type: "marketing_steps";
+  _version: 1;
+  _key: string;
+  "headline": string;
+  "subheadline"?: string | null;
+  "eyebrow"?: string | null;
+  "steps": { "title": string; "description"?: string | null }[];
+  "anchor_id"?: string | null;
+}
+
+export type PageContentMarketingStepsBlock = PageContentMarketingStepsV1Block;
+
+export interface PageContentMarketingTeamV1Block {
+  _type: "marketing_team";
+  _version: 1;
+  _key: string;
+  "headline": string;
+  "subheadline"?: string | null;
+  "eyebrow"?: string | null;
+  "members": { "name": string; "role"?: string | null; "photo"?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } } | null; "bio"?: string | null }[];
+  "anchor_id"?: string | null;
+}
+
+export type PageContentMarketingTeamBlock = PageContentMarketingTeamV1Block;
+
+export interface PageContentMarketingGalleryV1Block {
+  _type: "marketing_gallery";
+  _version: 1;
+  _key: string;
+  "headline"?: string | null;
+  "subheadline"?: string | null;
+  "columns"?: "2" | "3" | "4" | null;
+  "images": { "image": { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } }; "caption"?: string | null }[];
+  "anchor_id"?: string | null;
+}
+
+export type PageContentMarketingGalleryBlock = PageContentMarketingGalleryV1Block;
+
+export interface PageContentMarketingBentoV1Block {
+  _type: "marketing_bento";
+  _version: 1;
+  _key: string;
+  "headline": string;
+  "subheadline"?: string | null;
+  "eyebrow"?: string | null;
+  "items": { "title": string; "description"?: string | null; "image"?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } } | null; "size"?: "regular" | "wide" | "tall" | null }[];
+  "anchor_id"?: string | null;
+}
+
+export type PageContentMarketingBentoBlock = PageContentMarketingBentoV1Block;
+
+export interface PageContentMarketingTimelineV1Block {
+  _type: "marketing_timeline";
+  _version: 1;
+  _key: string;
+  "headline": string;
+  "subheadline"?: string | null;
+  "eyebrow"?: string | null;
+  "items": { "date": string; "title": string; "description"?: string | null }[];
+  "anchor_id"?: string | null;
+}
+
+export type PageContentMarketingTimelineBlock = PageContentMarketingTimelineV1Block;
+
+export interface PageContentMarketingComparisonV1Block {
+  _type: "marketing_comparison";
+  _version: 1;
+  _key: string;
+  "headline": string;
+  "subheadline"?: string | null;
+  "left_label": string;
+  "right_label": string;
+  "rows": { "label": string; "left": string; "right": string }[];
+  "anchor_id"?: string | null;
+}
+
+export type PageContentMarketingComparisonBlock = PageContentMarketingComparisonV1Block;
+
+export interface PageContentMarketingQuoteV1Block {
+  _type: "marketing_quote";
+  _version: 1;
+  _key: string;
+  "quote": string;
+  "author": string;
+  "role"?: string | null;
+  "photo"?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } } | null;
+  "anchor_id"?: string | null;
+}
+
+export type PageContentMarketingQuoteBlock = PageContentMarketingQuoteV1Block;
+
+export interface PageContentMarketingCardsV1Block {
+  _type: "marketing_cards";
+  _version: 1;
+  _key: string;
+  "headline": string;
+  "subheadline"?: string | null;
+  "eyebrow"?: string | null;
+  "cards": { "image"?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } } | null; "label"?: string | null; "title": string; "description"?: string | null; "link_label"?: string | null; "link_url"?: string | null }[];
+  "anchor_id"?: string | null;
+}
+
+export type PageContentMarketingCardsBlock = PageContentMarketingCardsV1Block;
+
+export interface PageContentMarketingBannerV1Block {
+  _type: "marketing_banner";
+  _version: 1;
+  _key: string;
+  "text": string;
+  "link_label"?: string | null;
+  "link_url"?: string | null;
+  "tone"?: "sunken" | "night" | "brand" | null;
+  "anchor_id"?: string | null;
+}
+
+export type PageContentMarketingBannerBlock = PageContentMarketingBannerV1Block;
+
+export interface PageContentMarketingVideoV1Block {
+  _type: "marketing_video";
+  _version: 1;
+  _key: string;
+  "headline"?: string | null;
+  "subheadline"?: string | null;
+  "video_url": string;
+  "title": string;
+  "caption"?: string | null;
+  "anchor_id"?: string | null;
+}
+
+export type PageContentMarketingVideoBlock = PageContentMarketingVideoV1Block;
+
+export type PageContentBlock = PageContentMarketingHeroBlock | PageContentMarketingFeaturesBlock | PageContentMarketingTestimonialsBlock | PageContentMarketingPricingBlock | PageContentMarketingFaqBlock | PageContentMarketingLogosBlock | PageContentMarketingSplitBlock | PageContentMarketingStatsBlock | PageContentMarketingCtaBlock | PageContentMarketingContactBlock | PageContentMarketingTextBlock | PageContentMarketingCodeBlock | PageContentShopProductsBlock | PageContentShopCategoriesBlock | PageContentShopFeaturedBlock | PageContentShopBenefitsBlock | PageContentShopPromoBlock | PageContentShopProductDetailBlock | PageContentMarketingStepsBlock | PageContentMarketingTeamBlock | PageContentMarketingGalleryBlock | PageContentMarketingBentoBlock | PageContentMarketingTimelineBlock | PageContentMarketingComparisonBlock | PageContentMarketingQuoteBlock | PageContentMarketingCardsBlock | PageContentMarketingBannerBlock | PageContentMarketingVideoBlock;
 
 export interface Page {
   id: string;

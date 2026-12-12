@@ -1,0 +1,92 @@
+---
+import type { BlockComponentProps } from "emdash/ui";
+import type { PageContentBlock } from "../../../emdash-env";
+import SectionHeader from "../SectionHeader.astro";
+
+type VideoBlock = Extract<PageContentBlock, { _type: "marketing_video" }>;
+type Props = BlockComponentProps<VideoBlock>;
+
+const { value } = Astro.props;
+const { anchor_id, headline, subheadline, title, caption } = value;
+
+const YOUTUBE_ID = /^[\w-]{11}$/;
+const VIMEO_ID = /^\d{6,12}$/;
+
+/** Builds a privacy-friendly embed URL; anything unrecognised renders nothing. */
+function toEmbedUrl(raw: string): string | null {
+	let url: URL;
+	try {
+		url = new URL(raw);
+	} catch {
+		return null;
+	}
+	if (url.protocol !== "https:") return null;
+	const host = url.hostname.replace(/^(?:www|m)\./, "");
+	const parts = url.pathname.split("/").filter(Boolean);
+
+	let youtubeId: string | null = null;
+	if (host === "youtu.be") youtubeId = parts[0] ?? null;
+	else if (host === "youtube.com") {
+		youtubeId =
+			parts[0] === "embed" || parts[0] === "shorts" ? (parts[1] ?? null) : url.searchParams.get("v");
+	}
+	if (youtubeId && YOUTUBE_ID.test(youtubeId)) {
+		return `https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`;
+	}
+
+	if (host === "vimeo.com" || host === "player.vimeo.com") {
+		const vimeoId = parts.find((part) => VIMEO_ID.test(part));
+		if (vimeoId) return `https://player.vimeo.com/video/${vimeoId}?dnt=1`;
+	}
+	return null;
+}
+
+const embedUrl = toEmbedUrl(value.video_url);
+---
+
+{embedUrl && (
+	<section id={anchor_id || undefined} class="container section">
+		<SectionHeader {headline} {subheadline} center />
+		<figure class="video">
+			<div class="media video__frame">
+				<iframe
+					src={embedUrl}
+					{title}
+					loading="lazy"
+					allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+					referrerpolicy="strict-origin-when-cross-origin"
+					allowfullscreen></iframe>
+			</div>
+			{caption && <figcaption class="video__caption">{caption}</figcaption>}
+		</figure>
+	</section>
+)}
+
+<style>
+	.video {
+		max-width: 1040px;
+		margin-inline: auto;
+	}
+
+	.video__frame {
+		aspect-ratio: 16 / 9;
+		border-radius: var(--radius-media);
+		overflow: hidden;
+		background: var(--color-night);
+		pointer-events: auto;
+	}
+
+	.video__frame iframe {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+
+	.video__caption {
+		margin-block-start: 14px;
+		font-size: 14px;
+		text-align: center;
+		color: var(--color-muted);
+	}
+</style>

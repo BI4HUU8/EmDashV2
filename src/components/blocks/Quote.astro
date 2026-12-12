@@ -1,0 +1,83 @@
+---
+import { Image, type BlockComponentProps } from "emdash/ui";
+import type { PageContentBlock } from "../../../emdash-env";
+import { getInitials, toParagraphs } from "../../utils/text";
+
+type QuoteBlock = Extract<PageContentBlock, { _type: "marketing_quote" }>;
+type Props = BlockComponentProps<QuoteBlock>;
+
+const { value } = Astro.props;
+const { anchor_id, author, role, photo } = value;
+---
+
+<section id={anchor_id || undefined} class="container section">
+	<figure class="quote">
+		<span class="display quote__mark" aria-hidden="true">&ldquo;</span>
+		<blockquote class="display quote__text">
+			{toParagraphs(value.quote).map((paragraph) => <p>{paragraph}</p>)}
+		</blockquote>
+		<figcaption class="quote__author">
+			{photo ? (
+				<Image image={photo} alt="" width={52} height={52} class="quote__photo" />
+			) : (
+				<span class="avatar quote__photo" aria-hidden="true">{getInitials(author)}</span>
+			)}
+			<span>
+				<span class="quote__name">{author}</span>
+				{role && <span class="quote__role">{role}</span>}
+			</span>
+		</figcaption>
+	</figure>
+</section>
+
+<style>
+	.quote {
+		max-width: 920px;
+		margin-inline: auto;
+		text-align: center;
+	}
+
+	/* The accent marks the quote, as in the featured testimonial. */
+	.quote__mark {
+		display: block;
+		height: 0.55em;
+		font-size: clamp(88px, 10vw, 140px);
+		line-height: 1;
+		color: var(--color-accent);
+	}
+
+	.quote__text {
+		font-size: clamp(28px, 3.6vw, 46px);
+		line-height: 1.18;
+	}
+
+	.quote__text p + p {
+		margin-block-start: 0.6em;
+	}
+
+	.quote__author {
+		display: inline-flex;
+		align-items: center;
+		gap: 14px;
+		margin-block-start: 36px;
+		text-align: start;
+	}
+
+	.quote__photo {
+		width: 52px;
+		height: 52px;
+		border-radius: 50%;
+		object-fit: cover;
+	}
+
+	.quote__name {
+		display: block;
+		font-weight: 500;
+	}
+
+	.quote__role {
+		display: block;
+		font-size: 14.5px;
+		color: var(--color-muted);
+	}
+</style>

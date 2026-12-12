@@ -1,0 +1,137 @@
+---
+import { Icon } from "astro-iconset/components";
+import type { BlockComponentProps } from "emdash/ui";
+import type { PageContentBlock } from "../../../emdash-env";
+import SectionHeader from "../SectionHeader.astro";
+
+type ComparisonBlock = Extract<PageContentBlock, { _type: "marketing_comparison" }>;
+type Props = BlockComponentProps<ComparisonBlock>;
+
+const { value } = Astro.props;
+const { anchor_id, headline, subheadline, left_label, right_label, rows } = value;
+
+const YES = new Set(["yes", "так", "true", "+", "✓", "✔"]);
+const NO = new Set(["no", "ні", "false", "-", "—", "✗", "×"]);
+
+/** "yes" and "no" render as marks; anything else as text. */
+function cell(raw: string): { kind: "yes" | "no" | "text"; text: string } {
+	const text = raw.trim();
+	const key = text.toLowerCase();
+	if (YES.has(key)) return { kind: "yes", text };
+	if (NO.has(key)) return { kind: "no", text };
+	return { kind: "text", text };
+}
+---
+
+<section id={anchor_id || undefined} class="container section">
+	<SectionHeader {headline} {subheadline} center />
+	<div class="card comparison">
+		<table class="comparison__table">
+			<thead>
+				<tr>
+					<td></td>
+					<th scope="col" class="comparison__head comparison__head--featured">{left_label}</th>
+					<th scope="col" class="comparison__head">{right_label}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{rows.map((row) => (
+					<tr>
+						<th scope="row" class="comparison__label">{row.label}</th>
+						{[cell(row.left), cell(row.right)].map((c, index) => (
+							<td class:list={["comparison__cell", index === 0 && "comparison__cell--featured"]}>
+								{c.kind === "yes" && (
+									<span class="tick" role="img" aria-label="Yes">
+										<Icon name="ph:check" aria-hidden="true" />
+									</span>
+								)}
+								{c.kind === "no" && (
+									<span class="tick comparison__no" role="img" aria-label="No">
+										<Icon name="ph:minus" aria-hidden="true" />
+									</span>
+								)}
+								{c.kind === "text" && c.text}
+							</td>
+						))}
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+</section>
+
+<style>
+	.comparison {
+		max-width: 880px;
+		margin-inline: auto;
+		padding: clamp(8px, 1.4vw, 16px);
+		overflow-x: auto;
+	}
+
+	.comparison__table {
+		width: 100%;
+		border-collapse: separate;
+		border-spacing: 0 4px;
+		font-size: 15px;
+	}
+
+	.comparison__head {
+		padding: 16px 12px;
+		font-size: 14px;
+		font-weight: 500;
+		text-align: center;
+		color: var(--color-muted);
+	}
+
+	.comparison__head--featured {
+		color: var(--color-text);
+	}
+
+	.comparison__label {
+		padding: 14px 18px;
+		font-weight: 400;
+		text-align: start;
+		color: var(--color-text-secondary);
+	}
+
+	.comparison__cell {
+		width: 24%;
+		padding: 14px 12px;
+		text-align: center;
+	}
+
+	.comparison__cell .tick {
+		display: inline-grid;
+		vertical-align: middle;
+	}
+
+	.comparison__cell--featured {
+		background: var(--color-sunken);
+		font-weight: 500;
+	}
+
+	tbody tr:first-child .comparison__cell--featured {
+		border-start-start-radius: var(--radius);
+		border-start-end-radius: var(--radius);
+	}
+
+	tbody tr:last-child .comparison__cell--featured {
+		border-end-start-radius: var(--radius);
+		border-end-end-radius: var(--radius);
+	}
+
+	.comparison__cell--featured .tick {
+		background: var(--color-brand);
+		color: var(--color-on-brand);
+	}
+
+	.comparison__no {
+		background: transparent;
+		color: var(--color-muted);
+	}
+
+	.comparison__cell--featured .comparison__no {
+		background: transparent;
+		color: var(--color-muted);
+	}
+</style>

@@ -1,0 +1,24 @@
+---
+// The shared block heading: optional eyebrow, then a two-tone h2.
+interface Props {
+	headline?: string | null;
+	subheadline?: string | null;
+	eyebrow?: string | null;
+	center?: boolean;
+}
+
+const { headline, subheadline, eyebrow, center = false } = Astro.props;
+---
+
+{(headline || eyebrow) && (
+	<header class:list={["section-header", { "section-header--center": center }]}>
+		{eyebrow && <p class="eyebrow">{eyebrow}</p>}
+		{headline && (
+			<h2 class="section-headline">
+				{headline}
+				{subheadline && " "}
+				{subheadline && <span class="section-headline__muted">{subheadline}</span>}
+			</h2>
+		)}
+	</header>
+)}

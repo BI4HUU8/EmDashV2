@@ -79,6 +79,21 @@ export const RADIUS_PRESETS = {
 	},
 };
 
+/** Header and footer layouts: classes in src/styles/layout-variants.css. */
+export const HEADER_VARIANTS = {
+	glass: "Скляна плаваюча капсула (стандарт)",
+	solid: "Суцільна смуга на всю ширину",
+	centered: "Логотип по центру, меню під ним",
+	minimal: "Мінімальний, без фону",
+	night: "Темна капсула",
+};
+
+export const FOOTER_VARIANTS = {
+	columns: "Колонки з великим логотипом (стандарт)",
+	simple: "Простий, в один рядок по центру",
+	night: "Темна панель",
+};
+
 /** Vertical rhythm presets for --section-space. */
 export const SPACING_PRESETS = {
 	compact: { label: "Компактно", value: "clamp(40px, 4.5vw, 64px)" },
@@ -126,6 +141,19 @@ export const themeSettingsSchema = {
 		label: "Застосовувати ці налаштування",
 		description: "Вимкніть, щоб тимчасово повернути стандартний вигляд, не стираючи значень.",
 		default: true,
+	},
+
+	headerStyle: {
+		type: "select",
+		label: "Вигляд шапки (header)",
+		options: Object.entries(HEADER_VARIANTS).map(([value, label]) => ({ value, label })),
+		default: "glass",
+	},
+	footerStyle: {
+		type: "select",
+		label: "Вигляд підвалу (footer)",
+		options: Object.entries(FOOTER_VARIANTS).map(([value, label]) => ({ value, label })),
+		default: "columns",
 	},
 
 	...colorFields,

@@ -1,0 +1,62 @@
+---
+import { Icon } from "astro-iconset/components";
+import { sanitizeHref } from "emdash";
+import type { BlockComponentProps } from "emdash/ui";
+import type { PageContentBlock } from "../../../emdash-env";
+
+type BannerBlock = Extract<PageContentBlock, { _type: "marketing_banner" }>;
+type Props = BlockComponentProps<BannerBlock>;
+
+const { value } = Astro.props;
+const { anchor_id, text, link_label } = value;
+const tone = value.tone === "night" || value.tone === "brand" ? value.tone : "sunken";
+const href = value.link_url ? sanitizeHref(value.link_url) : undefined;
+---
+
+<section id={anchor_id || undefined} class="container section banner-section">
+	<div class:list={["banner", `banner--${tone}`, tone !== "brand" && `sheet--${tone}`]}>
+		<p class="banner__text">{text}</p>
+		{href && link_label && (
+			<a
+				href={href}
+				class:list={[
+					"btn",
+					"btn-sm",
+					{ sunken: "btn-primary", night: "btn-light", brand: "btn-secondary" }[tone],
+				]}
+			>
+				{link_label}
+				<Icon name="ph:arrow-right" aria-hidden="true" class="arrow" />
+			</a>
+		)}
+	</div>
+</section>
+
+<style>
+	.banner-section {
+		padding-block: calc(var(--section-space) / 4);
+	}
+
+	.banner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px 32px;
+		padding-block: 18px;
+		padding-inline: clamp(20px, 3vw, 32px);
+		border-radius: var(--radius-xl);
+	}
+
+	.banner--brand {
+		background: var(--color-brand);
+		color: var(--color-on-brand);
+	}
+
+	.banner__text {
+		max-width: 70ch;
+		font-size: 16px;
+		font-weight: 500;
+		text-wrap: pretty;
+	}
+</style>

@@ -1,0 +1,722 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "blockTypes": [
+    {
+      "slug": "marketing_steps",
+      "label": "Steps",
+      "description": "Numbered steps that explain how something works",
+      "icon": "list-numbers",
+      "category": "Marketing",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "headline",
+              "label": "Headline",
+              "type": "string",
+              "required": true
+            },
+            {
+              "slug": "subheadline",
+              "label": "Second sentence (shown muted after the headline)",
+              "type": "text"
+            },
+            {
+              "slug": "eyebrow",
+              "label": "Label above headline",
+              "type": "string"
+            },
+            {
+              "slug": "steps",
+              "label": "Steps",
+              "type": "repeater",
+              "required": true,
+              "validation": {
+                "minItems": 2,
+                "maxItems": 6,
+                "subFields": [
+                  {
+                    "slug": "title",
+                    "label": "Title",
+                    "type": "string",
+                    "required": true
+                  },
+                  {
+                    "slug": "description",
+                    "label": "Description (leave a blank line between paragraphs)",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "slug": "anchor_id",
+              "label": "Section ID (lowercase, for links like /#pricing)",
+              "type": "string",
+              "validation": {
+                "pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "marketing_team",
+      "label": "Team",
+      "description": "People with photos or initials, roles and short bios",
+      "icon": "users-three",
+      "category": "Marketing",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "headline",
+              "label": "Headline",
+              "type": "string",
+              "required": true
+            },
+            {
+              "slug": "subheadline",
+              "label": "Second sentence (shown muted after the headline)",
+              "type": "text"
+            },
+            {
+              "slug": "eyebrow",
+              "label": "Label above headline",
+              "type": "string"
+            },
+            {
+              "slug": "members",
+              "label": "People",
+              "type": "repeater",
+              "required": true,
+              "validation": {
+                "minItems": 1,
+                "maxItems": 12,
+                "subFields": [
+                  {
+                    "slug": "name",
+                    "label": "Name",
+                    "type": "string",
+                    "required": true
+                  },
+                  {
+                    "slug": "role",
+                    "label": "Role",
+                    "type": "string"
+                  },
+                  {
+                    "slug": "photo",
+                    "label": "Photo (leave empty to show initials)",
+                    "type": "image"
+                  },
+                  {
+                    "slug": "bio",
+                    "label": "Short bio",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "slug": "anchor_id",
+              "label": "Section ID (lowercase, for links like /#pricing)",
+              "type": "string",
+              "validation": {
+                "pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "marketing_gallery",
+      "label": "Gallery",
+      "description": "A grid of photos with optional captions",
+      "icon": "images",
+      "category": "Marketing",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "headline",
+              "label": "Headline",
+              "type": "string"
+            },
+            {
+              "slug": "subheadline",
+              "label": "Second sentence (shown muted after the headline)",
+              "type": "text"
+            },
+            {
+              "slug": "columns",
+              "label": "Columns on wide screens",
+              "type": "select",
+              "validation": {
+                "options": [
+                  "2",
+                  "3",
+                  "4"
+                ]
+              },
+              "defaultValue": "3"
+            },
+            {
+              "slug": "images",
+              "label": "Photos",
+              "type": "repeater",
+              "required": true,
+              "validation": {
+                "minItems": 1,
+                "maxItems": 12,
+                "subFields": [
+                  {
+                    "slug": "image",
+                    "label": "Photo",
+                    "type": "image",
+                    "required": true
+                  },
+                  {
+                    "slug": "caption",
+                    "label": "Caption (shown on the photo)",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            {
+              "slug": "anchor_id",
+              "label": "Section ID (lowercase, for links like /#pricing)",
+              "type": "string",
+              "validation": {
+                "pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "marketing_bento",
+      "label": "Bento grid",
+      "description": "Feature tiles of mixed sizes, with optional photos",
+      "icon": "squares-four",
+      "category": "Marketing",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "headline",
+              "label": "Headline",
+              "type": "string",
+              "required": true
+            },
+            {
+              "slug": "subheadline",
+              "label": "Second sentence (shown muted after the headline)",
+              "type": "text"
+            },
+            {
+              "slug": "eyebrow",
+              "label": "Label above headline",
+              "type": "string"
+            },
+            {
+              "slug": "items",
+              "label": "Tiles",
+              "type": "repeater",
+              "required": true,
+              "validation": {
+                "minItems": 2,
+                "maxItems": 8,
+                "subFields": [
+                  {
+                    "slug": "title",
+                    "label": "Title",
+                    "type": "string",
+                    "required": true
+                  },
+                  {
+                    "slug": "description",
+                    "label": "Description",
+                    "type": "text"
+                  },
+                  {
+                    "slug": "image",
+                    "label": "Photo",
+                    "type": "image"
+                  },
+                  {
+                    "slug": "size",
+                    "label": "Tile size",
+                    "type": "select",
+                    "options": [
+                      "regular",
+                      "wide",
+                      "tall"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "slug": "anchor_id",
+              "label": "Section ID (lowercase, for links like /#pricing)",
+              "type": "string",
+              "validation": {
+                "pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "marketing_timeline",
+      "label": "Timeline",
+      "description": "Dated milestones: a history or a roadmap",
+      "icon": "calendar-blank",
+      "category": "Marketing",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "headline",
+              "label": "Headline",
+              "type": "string",
+              "required": true
+            },
+            {
+              "slug": "subheadline",
+              "label": "Second sentence (shown muted after the headline)",
+              "type": "text"
+            },
+            {
+              "slug": "eyebrow",
+              "label": "Label above headline",
+              "type": "string"
+            },
+            {
+              "slug": "items",
+              "label": "Milestones",
+              "type": "repeater",
+              "required": true,
+              "validation": {
+                "minItems": 1,
+                "maxItems": 12,
+                "subFields": [
+                  {
+                    "slug": "date",
+                    "label": "Date or period (e.g. 2024, Q3)",
+                    "type": "string",
+                    "required": true
+                  },
+                  {
+                    "slug": "title",
+                    "label": "Title",
+                    "type": "string",
+                    "required": true
+                  },
+                  {
+                    "slug": "description",
+                    "label": "Description",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "slug": "anchor_id",
+              "label": "Section ID (lowercase, for links like /#pricing)",
+              "type": "string",
+              "validation": {
+                "pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "marketing_comparison",
+      "label": "Comparison",
+      "description": "Two options compared row by row",
+      "icon": "scales",
+      "category": "Marketing",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "headline",
+              "label": "Headline",
+              "type": "string",
+              "required": true
+            },
+            {
+              "slug": "subheadline",
+              "label": "Second sentence (shown muted after the headline)",
+              "type": "text"
+            },
+            {
+              "slug": "left_label",
+              "label": "First column heading (e.g. Us)",
+              "type": "string",
+              "required": true
+            },
+            {
+              "slug": "right_label",
+              "label": "Second column heading (e.g. Others)",
+              "type": "string",
+              "required": true
+            },
+            {
+              "slug": "rows",
+              "label": "Rows",
+              "type": "repeater",
+              "required": true,
+              "validation": {
+                "minItems": 1,
+                "maxItems": 16,
+                "subFields": [
+                  {
+                    "slug": "label",
+                    "label": "Feature",
+                    "type": "string",
+                    "required": true
+                  },
+                  {
+                    "slug": "left",
+                    "label": "First column: yes, no, or short text",
+                    "type": "string",
+                    "required": true
+                  },
+                  {
+                    "slug": "right",
+                    "label": "Second column: yes, no, or short text",
+                    "type": "string",
+                    "required": true
+                  }
+                ]
+              }
+            },
+            {
+              "slug": "anchor_id",
+              "label": "Section ID (lowercase, for links like /#pricing)",
+              "type": "string",
+              "validation": {
+                "pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "marketing_quote",
+      "label": "Quote",
+      "description": "One large quote with its author",
+      "icon": "quotes",
+      "category": "Marketing",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "quote",
+              "label": "Quote (leave a blank line between paragraphs)",
+              "type": "text",
+              "required": true
+            },
+            {
+              "slug": "author",
+              "label": "Author",
+              "type": "string",
+              "required": true
+            },
+            {
+              "slug": "role",
+              "label": "Role and company",
+              "type": "string"
+            },
+            {
+              "slug": "photo",
+              "label": "Author photo (leave empty to show initials)",
+              "type": "image"
+            },
+            {
+              "slug": "anchor_id",
+              "label": "Section ID (lowercase, for links like /#pricing)",
+              "type": "string",
+              "validation": {
+                "pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "marketing_cards",
+      "label": "Card grid",
+      "description": "Cards with a photo, title, text and a link",
+      "icon": "cards",
+      "category": "Marketing",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "headline",
+              "label": "Headline",
+              "type": "string",
+              "required": true
+            },
+            {
+              "slug": "subheadline",
+              "label": "Second sentence (shown muted after the headline)",
+              "type": "text"
+            },
+            {
+              "slug": "eyebrow",
+              "label": "Label above headline",
+              "type": "string"
+            },
+            {
+              "slug": "cards",
+              "label": "Cards",
+              "type": "repeater",
+              "required": true,
+              "validation": {
+                "minItems": 1,
+                "maxItems": 12,
+                "subFields": [
+                  {
+                    "slug": "image",
+                    "label": "Photo",
+                    "type": "image"
+                  },
+                  {
+                    "slug": "label",
+                    "label": "Small label above the title",
+                    "type": "string"
+                  },
+                  {
+                    "slug": "title",
+                    "label": "Title",
+                    "type": "string",
+                    "required": true
+                  },
+                  {
+                    "slug": "description",
+                    "label": "Description",
+                    "type": "text"
+                  },
+                  {
+                    "slug": "link_label",
+                    "label": "Link text",
+                    "type": "string"
+                  },
+                  {
+                    "slug": "link_url",
+                    "label": "Link (starts with /, https://, mailto:, tel: or #)",
+                    "type": "string",
+                    "validation": {
+                      "pattern": "^(?:$|/(?!/|\\\\).*|(?:https?://|mailto:|tel:|#).+)$"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "slug": "anchor_id",
+              "label": "Section ID (lowercase, for links like /#pricing)",
+              "type": "string",
+              "validation": {
+                "pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "marketing_banner",
+      "label": "Banner",
+      "description": "A short announcement strip with a link",
+      "icon": "megaphone",
+      "category": "Marketing",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "text",
+              "label": "Text",
+              "type": "string",
+              "required": true
+            },
+            {
+              "slug": "link_label",
+              "label": "Link text",
+              "type": "string"
+            },
+            {
+              "slug": "link_url",
+              "label": "Link (starts with /, https://, mailto:, tel: or #)",
+              "type": "string",
+              "validation": {
+                "pattern": "^(?:$|/(?!/|\\\\).*|(?:https?://|mailto:|tel:|#).+)$"
+              }
+            },
+            {
+              "slug": "tone",
+              "label": "Colour",
+              "type": "select",
+              "validation": {
+                "options": [
+                  "sunken",
+                  "night",
+                  "brand"
+                ]
+              },
+              "defaultValue": "sunken"
+            },
+            {
+              "slug": "anchor_id",
+              "label": "Section ID (lowercase, for links like /#pricing)",
+              "type": "string",
+              "validation": {
+                "pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "marketing_video",
+      "label": "Video",
+      "description": "A YouTube or Vimeo video",
+      "icon": "play-circle",
+      "category": "Marketing",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            {
+              "slug": "headline",
+              "label": "Headline",
+              "type": "string"
+            },
+            {
+              "slug": "subheadline",
+              "label": "Second sentence (shown muted after the headline)",
+              "type": "text"
+            },
+            {
+              "slug": "video_url",
+              "label": "YouTube or Vimeo link",
+              "type": "string",
+              "required": true,
+              "validation": {
+                "pattern": "^https://(?:www\\.|m\\.)?(?:youtube\\.com/(?:watch\\?|embed/|shorts/)|youtu\\.be/|(?:player\\.)?vimeo\\.com/).+$"
+              }
+            },
+            {
+              "slug": "title",
+              "label": "Video title (read by screen readers)",
+              "type": "string",
+              "required": true
+            },
+            {
+              "slug": "caption",
+              "label": "Caption under the video",
+              "type": "string"
+            },
+            {
+              "slug": "anchor_id",
+              "label": "Section ID (lowercase, for links like /#pricing)",
+              "type": "string",
+              "validation": {
+                "pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "slug": "pages",
+      "label": "Pages",
+      "labelSingular": "Page",
+      "urlPattern": "/{slug}",
+      "supports": [
+        "drafts",
+        "revisions",
+        "preview",
+        "seo"
+      ],
+      "fields": [
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "blocks",
+          "validation": {
+            "allowedTypes": [
+              "marketing_hero",
+              "marketing_features",
+              "marketing_testimonials",
+              "marketing_pricing",
+              "marketing_faq",
+              "marketing_logos",
+              "marketing_split",
+              "marketing_stats",
+              "marketing_cta",
+              "marketing_contact",
+              "marketing_text",
+              "marketing_code",
+              "shop_products",
+              "shop_categories",
+              "shop_featured",
+              "shop_benefits",
+              "shop_promo",
+              "shop_product_detail",
+              "marketing_steps",
+              "marketing_team",
+              "marketing_gallery",
+              "marketing_bento",
+              "marketing_timeline",
+              "marketing_comparison",
+              "marketing_quote",
+              "marketing_cards",
+              "marketing_banner",
+              "marketing_video"
+            ],
+            "maxItems": 20
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+---
+import { Image, type BlockComponentProps } from "emdash/ui";
+import type { PageContentBlock } from "../../../emdash-env";
+import { getInitials, toParagraphs } from "../../utils/text";
+import SectionHeader from "../SectionHeader.astro";
+
+type TeamBlock = Extract<PageContentBlock, { _type: "marketing_team" }>;
+type Props = BlockComponentProps<TeamBlock>;
+
+const { value } = Astro.props;
+const { anchor_id, eyebrow, headline, subheadline, members } = value;
+---
+
+<section id={anchor_id || undefined} class="container section">
+	<SectionHeader {eyebrow} {headline} {subheadline} />
+	<ul class="team" role="list">
+		{members.map((member) => (
+			<li class="team__member">
+				{member.photo ? (
+					<div class="media settle team__photo">
+						<div class="media__img">
+							<Image
+								image={member.photo}
+								alt={member.photo.alt || member.name}
+								sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 300px"
+							/>
+						</div>
+					</div>
+				) : (
+					<div class="team__photo team__photo--initials" aria-hidden="true">
+						<span class="avatar team__avatar">{getInitials(member.name)}</span>
+					</div>
+				)}
+				<h3 class="team__name">{member.name}</h3>
+				{member.role && <p class="team__role">{member.role}</p>}
+				{toParagraphs(member.bio).map((paragraph) => (
+					<p class="team__bio">{paragraph}</p>
+				))}
+			</li>
+		))}
+	</ul>
+</section>
+
+<style>
+	.team {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+		gap: 40px 20px;
+		list-style: none;
+	}
+
+	.team__photo {
+		aspect-ratio: 4 / 5;
+		border-radius: var(--radius-media);
+		overflow: hidden;
+	}
+
+	.team__photo :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.team__photo--initials {
+		display: grid;
+		place-items: center;
+		background: var(--glow-daylight), var(--color-sunken);
+	}
+
+	.team__avatar {
+		width: 88px;
+		height: 88px;
+		background: var(--color-surface);
+		font-size: 24px;
+	}
+
+	.team__name {
+		margin-block-start: 18px;
+		font-size: 17px;
+	}
+
+	.team__role {
+		margin-block-start: 4px;
+		font-size: 14.5px;
+		color: var(--color-muted);
+	}
+
+	.team__bio {
+		margin-block-start: 10px;
+		font-size: 14.5px;
+		color: var(--color-text-secondary);
+		text-wrap: pretty;
+	}
+</style>
