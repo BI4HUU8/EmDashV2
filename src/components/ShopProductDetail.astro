@@ -1,0 +1,374 @@
+---
+import { Image } from "emdash/ui";
+import type { ContentEntry } from "emdash";
+import type { Product } from "../../emdash-env";
+import { formatUah, isEnabled, toMinorUnits } from "../utils/shop";
+import { toParagraphs } from "../utils/text";
+
+interface Props {
+	product: ContentEntry<Product>;
+	backLabel?: string | null;
+	backUrl?: string | null;
+	buttonLabel?: string | null;
+	paymentNote?: string | null;
+	unavailableLabel?: string | null;
+	showGallery?: boolean | null;
+	showDescription?: boolean | null;
+	anchorId?: string | null;
+	templateId?: string | null;
+}
+
+const {
+	product,
+	backLabel = "← Home",
+	backUrl = "/",
+	buttonLabel = "Add to cart",
+	paymentNote = "Online payment and email notifications are not configured. Order requests are saved in the admin for manual follow-up.",
+	unavailableLabel = "Currently unavailable",
+	showGallery = true,
+	showDescription = true,
+	anchorId,
+	templateId,
+} = Astro.props;
+const { title, description, image, gallery, price_uah, compare_at_uah, sku, in_stock } = product.data;
+const paragraphs = toParagraphs(description);
+const priceMinor = toMinorUnits(price_uah);
+const available = isEnabled(in_stock) && priceMinor !== null;
+const media = [
+	...(image ? [{ image, alt: image.alt || title }] : []),
+	...(Array.isArray(gallery)
+		? gallery
+				.filter((item) => item?.image)
+				.map((item) => ({ image: item.image, alt: item.alt || item.image.alt || title }))
+		: []),
+].filter(
+	(item, index, items) =>
+		items.findIndex((candidate) => candidate.image.id === item.image.id) === index,
+);
+---
+
+<section id={anchorId || undefined} class="section product-detail">
+	<div class="container">
+		{backLabel && (
+			<a class="product-detail__back" href={backUrl || "/"}>{backLabel}</a>
+		)}
+		<div class:list={["product-detail__grid", { "product-detail__grid--single": showGallery === false }]}>
+			{showGallery !== false && (
+			<div class="product-detail__media">
+				{media.length ? (
+					<div class="product-gallery" data-product-gallery>
+						<div class="product-gallery__track" data-gallery-track>
+							{media.map((item, index) => (
+								<figure class="product-gallery__slide" data-gallery-slide={index}>
+									<Image
+										image={item.image}
+										alt={item.alt}
+										width={1000}
+										height={1000}
+										sizes="(max-width: 800px) 100vw, 55vw"
+									/>
+								</figure>
+							))}
+						</div>
+						{media.length > 1 && (
+							<>
+								<button
+									class="product-gallery__arrow product-gallery__arrow--prev"
+									type="button"
+									data-gallery-prev
+									aria-label="Previous photo"
+								>
+									←
+								</button>
+								<button
+									class="product-gallery__arrow product-gallery__arrow--next"
+									type="button"
+									data-gallery-next
+									aria-label="Next photo"
+								>
+									→
+								</button>
+								<div class="product-gallery__thumbs" aria-label="Choose a product photo">
+									{media.map((item, index) => (
+										<button
+											class="product-gallery__thumb"
+											class:list={{ "product-gallery__thumb--active": index === 0 }}
+											type="button"
+											data-gallery-thumb={index}
+											aria-label={`Photo ${index + 1}`}
+											aria-current={index === 0 ? "true" : undefined}
+										>
+											<Image image={item.image} alt="" sizes="72px" />
+										</button>
+									))}
+								</div>
+							</>
+						)}
+					</div>
+				) : (
+					<span class="product-detail__placeholder" aria-hidden="true">Product image</span>
+				)}
+			</div>
+			)}
+			<div class="product-detail__copy">
+				{sku && <p class="eyebrow">SKU {sku}</p>}
+				<h1 class="display product-detail__title">{title}</h1>
+				<div class="product-detail__prices">
+					<p class="product-detail__price">{formatUah(price_uah)}</p>
+					{typeof compare_at_uah === "number" && compare_at_uah > price_uah && (
+						<del class="product-detail__old-price">{formatUah(compare_at_uah)}</del>
+					)}
+				</div>
+				{showDescription !== false &&
+					paragraphs.map((paragraph) => <p class="product-detail__description">{paragraph}</p>)}
+				{available ? (
+					<button
+						class="btn product-detail__add"
+						type="button"
+						data-add-to-cart
+						data-product-slug={product.id}
+						data-product-id={product.data.crm_id || undefined}
+						data-product-title={title}
+						data-product-price-minor={priceMinor}
+					>
+						{buttonLabel || "Add to cart"}
+					</button>
+				) : (
+					<p class="product-detail__unavailable">{unavailableLabel || "Currently unavailable"}</p>
+				)}
+				{paymentNote && <p class="product-detail__payment-note">{paymentNote}</p>}
+				{Astro.locals.user && (
+					<>
+						<a class="product-detail__edit" href={`/_emdash/admin/content/products/${product.data.id}`}>
+							Edit product
+						</a>
+						{templateId && (
+							<a class="product-detail__edit" href={`/_emdash/admin/content/pages/${templateId}`}>
+								Edit product template
+							</a>
+						)}
+					</>
+				)}
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	const galleries = document.querySelectorAll<HTMLElement>("[data-product-gallery]");
+
+	galleries.forEach((gallery) => {
+		const slides = Array.from(gallery.querySelectorAll<HTMLElement>("[data-gallery-slide]"));
+		const thumbs = Array.from(gallery.querySelectorAll<HTMLButtonElement>("[data-gallery-thumb]"));
+		const track = gallery.querySelector<HTMLElement>("[data-gallery-track]");
+		const previous = gallery.querySelector<HTMLButtonElement>("[data-gallery-prev]");
+		const next = gallery.querySelector<HTMLButtonElement>("[data-gallery-next]");
+		let activeIndex = 0;
+
+		const show = (index: number) => {
+			activeIndex = (index + slides.length) % slides.length;
+			if (track) track.style.transform = `translateX(-${activeIndex * 100}%)`;
+
+			slides.forEach((slide, slideIndex) => {
+				slide.setAttribute("aria-hidden", slideIndex === activeIndex ? "false" : "true");
+			});
+			thumbs.forEach((thumb, thumbIndex) => {
+				const active = thumbIndex === activeIndex;
+				thumb.classList.toggle("product-gallery__thumb--active", active);
+				if (active) thumb.setAttribute("aria-current", "true");
+				else thumb.removeAttribute("aria-current");
+			});
+		};
+
+		previous?.addEventListener("click", () => show(activeIndex - 1));
+		next?.addEventListener("click", () => show(activeIndex + 1));
+		thumbs.forEach((thumb) => {
+			thumb.addEventListener("click", () => {
+				const index = Number(thumb.dataset.galleryThumb);
+				if (Number.isInteger(index)) show(index);
+			});
+		});
+		show(0);
+	});
+</script>
+
+<style>
+	.product-detail__back {
+		display: inline-flex;
+		margin-block-end: 28px;
+		color: var(--color-muted);
+		font-size: 14px;
+	}
+
+	.product-detail__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		gap: clamp(32px, 7vw, 104px);
+		align-items: start;
+	}
+
+	.product-detail__grid--single {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.product-detail__media {
+		position: relative;
+		aspect-ratio: 1;
+		overflow: hidden;
+		border-radius: var(--radius-media);
+		background: var(--color-sunken);
+	}
+
+	.product-gallery {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+	}
+
+	.product-gallery__track {
+		display: flex;
+		width: 100%;
+		height: 100%;
+		transition: transform 420ms var(--ease-out);
+	}
+
+	.product-gallery__slide {
+		flex: 0 0 100%;
+		width: 100%;
+		height: 100%;
+	}
+
+	.product-gallery__slide :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.product-detail__placeholder {
+		display: grid;
+		place-items: center;
+		color: var(--color-muted);
+	}
+
+	.product-gallery__arrow {
+		position: absolute;
+		z-index: 2;
+		top: 50%;
+		display: grid;
+		width: 44px;
+		height: 44px;
+		place-items: center;
+		border: 0;
+		border-radius: var(--radius-full);
+		background: var(--glass-bg);
+		color: var(--color-text);
+		box-shadow: var(--shadow-glass);
+		translate: 0 -50%;
+		cursor: pointer;
+		backdrop-filter: blur(12px);
+	}
+
+	.product-gallery__arrow--prev {
+		inset-inline-start: 16px;
+	}
+
+	.product-gallery__arrow--next {
+		inset-inline-end: 16px;
+	}
+
+	.product-gallery__thumbs {
+		position: absolute;
+		z-index: 2;
+		inset-inline: 16px;
+		bottom: 16px;
+		display: flex;
+		justify-content: center;
+		gap: 8px;
+		overflow-x: auto;
+	}
+
+	.product-gallery__thumb {
+		flex: 0 0 64px;
+		width: 64px;
+		height: 64px;
+		padding: 3px;
+		overflow: hidden;
+		border: 2px solid transparent;
+		border-radius: 10px;
+		background: var(--glass-bg);
+		cursor: pointer;
+		backdrop-filter: blur(12px);
+	}
+
+	.product-gallery__thumb--active {
+		border-color: var(--color-on-brand);
+	}
+
+	.product-gallery__thumb :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: 6px;
+	}
+
+	.product-detail__title {
+		margin-block-start: 14px;
+		font-size: clamp(36px, 5vw, 68px);
+	}
+
+	.product-detail__prices {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+		margin-block-start: 20px;
+	}
+
+	.product-detail__price {
+		font-size: 22px;
+		font-weight: 600;
+	}
+
+	.product-detail__old-price {
+		color: var(--color-muted);
+	}
+
+	.product-detail__description {
+		margin-block-start: 18px;
+		color: var(--color-text-secondary);
+		font-size: 16px;
+	}
+
+	.product-detail__add {
+		margin-block-start: 28px;
+	}
+
+	.product-detail__unavailable {
+		margin-block-start: 28px;
+		color: var(--color-muted);
+	}
+
+	.product-detail__payment-note {
+		margin-block-start: 18px;
+		color: var(--color-muted);
+		font-size: 13px;
+	}
+
+	.product-detail__edit {
+		display: inline-block;
+		margin-block-start: 18px;
+		margin-inline-end: 16px;
+		font-size: 13px;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	@media (max-width: 800px) {
+		.product-detail__grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.product-detail__media {
+			min-height: 0;
+		}
+	}
+</style>

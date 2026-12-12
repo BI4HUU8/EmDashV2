@@ -1,0 +1,134 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"blockTypes": [
+		{
+			"slug": "shop_product_detail",
+			"label": "Product details",
+			"description": "Current product: gallery, title, price, description and Add to cart button. Used by the product template page.",
+			"icon": "shopping-cart",
+			"category": "Shop",
+			"currentVersion": 1,
+			"versions": [
+				{
+					"version": 1,
+					"fields": [
+						{
+							"slug": "button_label",
+							"label": "Add to cart button text",
+							"type": "string",
+							"defaultValue": "Add to cart"
+						},
+						{
+							"slug": "back_label",
+							"label": "Back link text (clear to hide)",
+							"type": "string",
+							"defaultValue": "← Home"
+						},
+						{
+							"slug": "back_url",
+							"label": "Back link URL",
+							"type": "string",
+							"defaultValue": "/"
+						},
+						{
+							"slug": "payment_note",
+							"label": "Payment note under the button",
+							"type": "text",
+							"defaultValue": "Online payment and email notifications are not configured. Order requests are saved in the admin for manual follow-up."
+						},
+						{
+							"slug": "unavailable_label",
+							"label": "Out of stock text",
+							"type": "string",
+							"defaultValue": "Currently unavailable"
+						},
+						{
+							"slug": "show_gallery",
+							"label": "Show photo gallery",
+							"type": "boolean",
+							"defaultValue": true
+						},
+						{
+							"slug": "show_description",
+							"label": "Show description",
+							"type": "boolean",
+							"defaultValue": true
+						},
+						{
+							"slug": "anchor_id",
+							"label": "Section ID (lowercase, for links like /#product)",
+							"type": "string",
+							"validation": { "pattern": "^(?:$|[a-z][a-z0-9_-]*)$" }
+						}
+					]
+				}
+			]
+		}
+	],
+	"collections": [
+		{
+			"slug": "pages",
+			"label": "Pages",
+			"labelSingular": "Page",
+			"urlPattern": "/{slug}",
+			"supports": ["drafts", "revisions", "preview", "seo"],
+			"fields": [
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "blocks",
+					"validation": {
+						"allowedTypes": [
+							"marketing_hero",
+							"marketing_features",
+							"marketing_testimonials",
+							"marketing_pricing",
+							"marketing_faq",
+							"marketing_logos",
+							"marketing_split",
+							"marketing_stats",
+							"marketing_cta",
+							"marketing_contact",
+							"marketing_text",
+							"marketing_code",
+							"shop_products",
+							"shop_categories",
+							"shop_featured",
+							"shop_benefits",
+							"shop_promo",
+							"shop_product_detail"
+						],
+						"maxItems": 20
+					}
+				}
+			]
+		}
+	],
+	"content": {
+		"pages": [
+			{
+				"id": "product-template",
+				"slug": "product-template",
+				"status": "published",
+				"data": {
+					"title": "Товар",
+					"content": [
+						{
+							"_type": "shop_product_detail",
+							"_version": 1,
+							"_key": "product-detail",
+							"button_label": "Add to cart",
+							"back_label": "← Home",
+							"back_url": "/",
+							"payment_note": "Online payment and email notifications are not configured. Order requests are saved in the admin for manual follow-up.",
+							"unavailable_label": "Currently unavailable",
+							"show_gallery": true,
+							"show_description": true
+						}
+					]
+				}
+			}
+		]
+	}
+}

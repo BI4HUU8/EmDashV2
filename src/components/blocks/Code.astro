@@ -1,0 +1,20 @@
+---
+import { HtmlBlock, type BlockComponentProps } from "emdash/ui";
+import type { PageContentBlock } from "../../../emdash-env";
+
+type CodeBlock = Extract<PageContentBlock, { _type: "marketing_code" }>;
+type Props = BlockComponentProps<CodeBlock>;
+
+const { value } = Astro.props;
+---
+
+<HtmlBlock
+	node={{
+		_type: "htmlBlock",
+		_key: value._key,
+		html: value.html ?? "",
+		css: value.css ?? "",
+		js: value.js ?? "",
+		isolated: true,
+	}}
+/>

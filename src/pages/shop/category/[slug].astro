@@ -1,0 +1,101 @@
+---
+import { decodeSlug, getEmDashCollection, getEmDashEntry, getEmDashReferences, getSeoMeta, getSiteSettings } from "emdash";
+import { Image } from "emdash/ui";
+import type { Product } from "../../../../emdash-env";
+import Base from "../../../layouts/Base.astro";
+import ProductCards from "../../../components/blocks/ProductCards.astro";
+import { isEnabled } from "../../../utils/shop";
+import { resolvePublicSiteUrl } from "../../../utils/site";
+
+export async function getStaticPaths() {
+	const { entries, error } = await getEmDashCollection("product_categories", {
+		status: "published",
+		limit: 1000,
+	});
+	if (error) throw error;
+
+	return entries.map((category) => ({ params: { slug: category.id } }));
+}
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const [{ entry: category, error: categoryError }, settings] = await Promise.all([
+	getEmDashEntry("product_categories", slug),
+	getSiteSettings(),
+]);
+if (categoryError) throw categoryError;
+if (!category) return Astro.rewrite("/404");
+
+const { entries: relatedProducts, error: productsError, cacheHint } = await getEmDashReferences<Product>(
+	"product_categories",
+	category.id,
+	"products",
+	{ limit: 1000 },
+);
+if (productsError) throw productsError;
+const products = relatedProducts.filter((product) => isEnabled(product.data.active));
+
+if (Astro.cache?.enabled && cacheHint) Astro.cache.set(cacheHint);
+
+const siteUrl = resolvePublicSiteUrl(settings, Astro.url.origin);
+const seo = getSeoMeta(category, {
+	siteUrl,
+	path: `/shop/category/${category.id}`,
+});
+---
+
+<Base
+	title={seo.title ?? category.data.title}
+	pageTitle={category.data.title}
+	description={seo.description ?? category.data.description}
+	image={seo.ogImage}
+	canonical={seo.canonical}
+	robots={seo.robots}
+>
+	<section class="section">
+		<div class="container">
+			<a href="/" class="eyebrow">← Home</a>
+			<header class="section-header">
+				<h1 class="section-headline">{category.data.title}</h1>
+				{category.data.description && <p class="section-subheadline">{category.data.description}</p>}
+			</header>
+			{category.data.image && (
+				<div class="category-image">
+					<Image
+						image={category.data.image}
+						alt={category.data.image.alt || category.data.title}
+						sizes="(max-width: 800px) 100vw, 80vw"
+					/>
+				</div>
+			)}
+			{products.length > 0 ? (
+				<ProductCards products={products} />
+			) : (
+				<p class="lead">No products are available in this category yet.</p>
+			)}
+		</div>
+	</section>
+</Base>
+
+<style>
+	.eyebrow {
+		display: inline-flex;
+		margin-block-end: 20px;
+	}
+
+	.category-image {
+		max-width: 720px;
+		aspect-ratio: 4 / 3;
+		margin-block: 32px;
+		overflow: hidden;
+		border-radius: var(--radius-media);
+		background: var(--color-sunken);
+	}
+
+	.category-image :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+</style>

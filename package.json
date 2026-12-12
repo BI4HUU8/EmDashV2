@@ -1,0 +1,36 @@
+{
+  "name": "em-admin",
+  "version": "0.0.3",
+  "private": true,
+  "type": "module",
+  "emdash": {
+    "label": "Marketing",
+    "seed": "seed/seed.json"
+  },
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4321",
+    "dev:no-password": "astro dev --host 127.0.0.1 --port 4321",
+    "postinstall": "node scripts/patch-emdash-admin.mjs",
+    "build": "astro build",
+    "export": "node scripts/export-static.mjs",
+    "export:shop": "node scripts/export-static.mjs",
+    "preview": "astro preview",
+    "start": "node ./dist/server/entry.mjs",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.1.5",
+    "@astrojs/react": "^7.0.0",
+    "@iconify-json/ph": "^1.2.2",
+    "astro": "^7.3.2",
+    "astro-iconset": "^0.0.4",
+    "emdash": "^1.5.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "lightningcss": "^1.33.0"
+  }
+}

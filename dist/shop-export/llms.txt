@@ -1,0 +1,26 @@
+# Auto Save
+> Авторазборка предлагает запчасти для японских автомобилей.
+
+## Store
+- [Home](/)
+- [Contact](/contact)
+
+## Product categories
+- [Двигун & Мотор](/shop/category/%D0%B4%D0%B2%D0%B8%D0%B3%D1%83%D0%BD-%D0%BC%D0%BE%D1%82%D0%BE%D1%80)
+- [Toyota RAV 4](/shop/category/toyota-rav-4)
+- [Lexus RX ES IS GS](/shop/category/lexus-rx-es-is-gs)
+- [Lexus Toyota Suzuki](/shop/category/lexus-toyota-suzuki)
+- [Range Rover Sport L320](/shop/category/range-rover-sport-l320)
+- [Nissan X-Trail T31](/shop/category/nissan-x-trail-t31)
+- [Lexus RX 300/330/350/400](/shop/category/lexus-rx-300-330-350-400)
+- [Nissan X-Trail T32 ROGUE](/shop/category/Nissan-X-Trai-T32-ROGUE)
+
+## Products
+- [Nissan X-Trail T32 ROGUE РОГ Хтрейл Передній бампер комплектний дорест](/shop/nissan-x-trail-t32-rogue-%D1%80%D0%BE%D0%B3-%D1%85%D1%82%D1%80%D0%B5%D0%B9%D0%BB-%D0%BF%D0%B5%D1%80%D0%B5%D0%B4%D0%BD%D1%96%D0%B9-%D0%B1%D0%B0%D0%BC%D0%BF%D0%B5%D1%80-%D0%BA%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%82%D0%BD%D0%B8%D0%B9-%D0%B4%D0%BE%D1%80%D0%B5%D1%81%D1%82)
+- [Lexus RX 300/330/350/400H Лексус Стійки Амортизатори Пружини Комплект](/shop/lexus-rx-300330350400h-%D0%BB%D0%B5%D0%BA%D1%81%D1%83%D1%81-%D1%81%D1%82%D1%96%D0%B9%D0%BA%D0%B8-%D0%B0%D0%BC%D0%BE%D1%80%D1%82%D0%B8%D0%B7%D0%B0%D1%82%D0%BE%D1%80%D0%B8-%D0%BF%D1%80%D1%83%D0%B6%D0%B8%D0%BD%D0%B8-%D0%BA%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%82)
+- [Nissan X-Trail T31 Нісан ікстрейл бежеві шкіряні сидіння салон сидения](/shop/nissan-x-trail-t31-%D0%BD%D1%96%D1%81%D0%B0%D0%BD-%D1%96%D0%BA%D1%81%D1%82%D1%80%D0%B5%D0%B9%D0%BB-%D0%B1%D0%B5%D0%B6%D0%B5%D0%B2%D1%96-%D1%88%D0%BA%D1%96%D1%80%D1%8F%D0%BD%D1%96-%D1%81%D0%B8%D0%B4%D1%96%D0%BD%D0%BD%D1%8F-%D1%81%D0%B0%D0%BB%D0%BE%D0%BD-%D1%81%D0%B8%D0%B4%D0%B5%D0%BD%D0%B8%D1%8F)
+- [Nissan X-Trail T32 Qashqai j11 КПП коробка передач 6 ступінчаста.](/shop/nissan-x-trail-t32-qashqai-j11-%D0%BA%D0%BF%D0%BF-%D0%BA%D0%BE%D1%80%D0%BE%D0%B1%D0%BA%D0%B0-%D0%BF%D0%B5%D1%80%D0%B5%D0%B4%D0%B0%D1%87-6-%D1%81%D1%82%D1%83%D0%BF%D1%96%D0%BD%D1%87%D0%B0%D1%81%D1%82%D0%B0)
+
+## Search resources
+- [XML sitemap](/sitemap.xml)
+- [Robots rules](/robots.txt)

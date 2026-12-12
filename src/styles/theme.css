@@ -1,0 +1,75 @@
+/*
+  theme.css -- your theme overrides. This is the file to edit to
+  retheme the site.
+
+  Every design token lives in src/styles/tokens.css (colors, glows,
+  type scale, spacing, layout, radii, shadows) with its default value.
+  Override any of them here: declarations in this file are unlayered,
+  so they always beat the @layer base defaults in tokens.css.
+
+  Colors are defined with light-dark(). Overriding with a plain color
+  changes light and dark mode at once; use light-dark(<light>, <dark>)
+  to set different values per mode.
+
+  Ink is the brand: --color-brand follows --color-text. To give the
+  buttons a color, set --color-brand and --color-on-brand together.
+  --color-accent colors the featured testimonial's quote mark. Set
+  --glow-daylight or --glow-dusk to none for flat panels.
+
+  System font stacks for --font-body and --font-display are set below.
+  Override them here to customize typography.
+
+  Example:
+
+  :root {
+    --color-brand: light-dark(#14532d, #bbf7d0);
+    --color-on-brand: light-dark(#f0fdf4, #052e16);
+    --color-accent: light-dark(#15803d, #4ade80);
+    --glow-daylight: none;
+    --radius-sheet: 16px;
+  }
+*/
+
+:root {
+	--color-bg: light-dark(#ffffff, #0c0b0a);
+	--color-surface: light-dark(#ffffff, #141312);
+	--color-sunken: light-dark(#f7f6f4, #181715);
+	--color-text: light-dark(#080706, #ffffff);
+	--color-on-night: #ffffff;
+	--chip-text: light-dark(#080706, #ffffff);
+	--font-size-base: 1.0625rem;
+	--section-space: clamp(56px, 6vw, 88px);
+	--font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--font-display: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+}
+
+h1 {
+	margin-inline: auto;
+	text-align: center;
+}
+
+h2 {
+	text-align: center;
+}
+
+.section-header {
+	margin-inline: auto;
+	text-align: center;
+}
+
+.text-block {
+	margin-inline: auto;
+}
+
+.shop-category__title,
+.product-card__title,
+.feature__title,
+.shop-benefit__title,
+.shop-featured__title,
+.contact__title {
+	padding-block-end: 18px;
+}
+
+body a {
+	text-decoration: none !important;
+}

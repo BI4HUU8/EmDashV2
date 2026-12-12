@@ -1,0 +1,114 @@
+
+   npm run build   
+
+   npm run export:shop    
+
+
+## Getting Started
+## Локальна розробка
+
+Запустіть сайт і адмінку локально:
+
+```bash
+npm run dev:no-password
+```
+
+
+```text
+http://localhost:4321/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin
+```
+
+Dev bypass працює лише в режимі розробки. Зібраний статичний сайт не містить локальну адмінку.
+
+Сервер слухає лише `127.0.0.1` і не доступний з локальної мережі. Для входу в адмінку без passkey під час розробки відкрийте:
+Open http://localhost:4321/_emdash/admin and complete the setup wizard. EmDash runs database migrations and applies the marketing seed during setup. The site is available at http://localhost:4321.
+
+## Customizing the design
+
+Put site-wide visual overrides in [`src/styles/theme.css`](./src/styles/theme.css). 
+It is the place to adjust:
+
+- Heading alignment (`h1`, `h2`) and the spacing under card headings such as `.shop-category__title` and `.product-card__title`.
+- Link decoration (`body a`) and other global colors, typography, and spacing tokens.
+
+The shared header, footer, and footer copy (including “Powered by EmDash”) are in [`src/layouts/Base.astro`](./src/layouts/Base.astro). Page block markup and component-specific styles are in [`src/components/blocks/`](./src/components/blocks/) and reusable site components are in [`src/components/`](./src/components/). Keep visual overrides in `theme.css` rather than editing `tokens.css` or the shared layout styles.
+
+# EmDash Marketing Template
+
+A conversion-focused landing page template built with [EmDash](https://github.com/emdash-cms/emdash). Runs on any Node.js server with SQLite and local file storage. Modular content blocks let you assemble pages from reusable sections without touching code.
+
+![Marketing template homepage](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/marketing/latest/homepage-light-desktop.jpg)
+
+
+
+## What's Included
+
+- Hero section with CTAs
+- Feature grid
+- Testimonials
+- Pricing cards
+- FAQ accordion
+- Contact page with direct email links
+- SEO metadata and JSON-LD
+- EmDash-generated `/robots.txt` and `/llms.txt` for search engines and AI search
+- Product structured data, 84 × 40 WebP logo and favicon preloads, 400 × 300 category photos, 440 × 440 product thumbnails, and 1000 × 1000 product photos
+- Dark/light mode
+- EmDash product catalog with product and category pages
+- Product grid, category, featured product, shop benefits, and promotion blocks
+- Cart and order requests stored in the EmDash admin
+
+## Pages
+
+| Page | Route |
+|---|---|
+| Homepage | `/` |
+| Contact | `/contact` |
+| Cart | `/cart` |
+| 404 | fallback |
+
+## Screenshots
+
+| | Desktop | Mobile |
+|---|---|---|
+| Light | ![homepage light desktop](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/marketing/latest/homepage-light-desktop.jpg) | ![homepage light mobile](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/marketing/latest/homepage-light-mobile.jpg) |
+| Dark | ![homepage dark desktop](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/marketing/latest/homepage-dark-desktop.jpg) | ![homepage dark mobile](https://raw.githubusercontent.com/emdash-cms/emdash/main/assets/templates/marketing/latest/homepage-dark-mobile.jpg) |
+
+## Infrastructure
+
+- **Runtime:** Node.js
+- **Database:** SQLite (local file)
+- **Storage:** Local filesystem
+- **Framework:** Astro static export
+
+
+## Shop
+
+Create products and product categories in **Content → Products** and **Content → Product categories**. Product prices are stored in UAH. Assign each product using the **Product category** reference picker to make it appear on that category page. Add shop sections to any page using **Add block → Shop**.
+
+Products can optionally have a **CRM product ID**. When set, checkout includes it as `id` on that product's item in the CRM order request.
+
+The cart sends checkout requests to the configured order API. Payment, notifications, and order handling are provided by that external service.
+
+Configure the checkout endpoint in **Admin → Plugins → Site shop → Settings → Order API URL**. It defaults to `https://crm-public.be4huu.workers.dev/api/public/order`. Because this site exports static pages, changing the setting requires rebuilding and redeploying the site.
+
+### Store-only static export
+
+Run `npm run export:shop` to create `dist/shop-export` with the site homepage at `/`, plus the shop, product and category pages and cart. Configured navigation and footer menu links are preserved. The export includes only assets referenced by those pages and omits the EmDash admin bundle. Product images are copied from local storage; order submission still uses the configured order API. The command removes the full Astro build output afterward, leaving only the deployable shop export in `dist`.
+
+The export also generates `robots.txt` and a sitemap from canonical URLs, excluding pages marked `noindex`. Set the public site URL in **Settings → General** and switch the site from staging before release; without a public URL, the sitemap is omitted rather than publishing localhost URLs. EmDash's custom `robots.txt` setting applies to runtime deployments, while the static export uses its generated default rules.
+
+The static export creates optimized WebP derivatives for the logo and shop photos at their configured display sizes; original media-library files are left untouched.
+
+Products select their category through the **Product category** reference field. It lists published entries from **Product categories**; category pages and category-filtered product blocks use that same relationship.
+
+## Want Cloudflare Instead?
+
+See the [Cloudflare variant](../marketing-cloudflare) for a version that deploys to Cloudflare Workers with D1 and R2.
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/emdash-cms/templates/tree/main/marketing-cloudflare)
+
+## See Also
+
+- [All templates](../)
+- [EmDash documentation](https://docs.emdashcms.com/)
+                                                                   й  

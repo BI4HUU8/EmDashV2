@@ -1,0 +1,62 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "blockTypes": [
+    {
+      "slug": "marketing_code",
+      "label": "HTML / CSS / JS Code",
+      "description": "Render custom HTML, CSS and JavaScript in an isolated sandboxed frame",
+      "icon": "code",
+      "category": "Marketing",
+      "currentVersion": 1,
+      "versions": [
+        {
+          "version": 1,
+          "fields": [
+            { "slug": "html", "label": "HTML", "type": "text" },
+            { "slug": "css", "label": "CSS", "type": "text" },
+            { "slug": "js", "label": "JavaScript (JS)", "type": "text" }
+          ]
+        }
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "slug": "pages",
+      "label": "Pages",
+      "labelSingular": "Page",
+      "urlPattern": "/{slug}",
+      "supports": ["drafts", "revisions", "preview", "seo"],
+      "fields": [
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "blocks",
+          "validation": {
+            "allowedTypes": [
+              "marketing_hero",
+              "marketing_features",
+              "marketing_testimonials",
+              "marketing_pricing",
+              "marketing_faq",
+              "marketing_logos",
+              "marketing_split",
+              "marketing_stats",
+              "marketing_cta",
+              "marketing_contact",
+              "marketing_text",
+              "marketing_code",
+              "shop_products",
+              "shop_categories",
+              "shop_featured",
+              "shop_benefits",
+              "shop_promo"
+            ],
+            "maxItems": 20
+          }
+        }
+      ]
+    }
+  ]
+}
