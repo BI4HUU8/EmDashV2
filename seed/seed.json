@@ -1542,21 +1542,29 @@
 				"icon": "shopping-cart",
 				"urlPattern": "/shop/{slug}",
 				"supports": ["drafts", "revisions", "preview", "seo"],
-				"listColumns": ["title", "price_uah", "active", "in_stock"],
+				"listColumns": ["title", "price_uah", "currency", "active", "in_stock"],
 				"fields": [
 					{ "slug": "title", "label": "Product name", "type": "string", "required": true },
 					{ "slug": "crm_id", "label": "CRM product ID (optional)", "type": "string" },
 					{ "slug": "sku", "label": "SKU", "type": "string" },
 					{
+						"slug": "currency",
+						"label": "Currency",
+						"type": "select",
+						"required": true,
+						"validation": { "options": ["UAH", "USD"] },
+						"defaultValue": "UAH"
+					},
+					{
 						"slug": "price_uah",
-						"label": "Price (UAH)",
+						"label": "Price (in the selected currency)",
 						"type": "number",
 						"required": true,
 						"validation": { "min": 0.01 }
 					},
 					{
 						"slug": "compare_at_uah",
-						"label": "Old price (UAH, optional)",
+						"label": "Old price (same currency, optional)",
 						"type": "number",
 						"validation": { "min": 0 }
 					},

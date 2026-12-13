@@ -360,6 +360,7 @@ const wordmarkLength = [...siteTitle].length;
 
 		<script>
 			import { addShopCartLine, readShopCart, subscribeToShopCart } from "../utils/shop-cart";
+			import { normalizeCurrency } from "../utils/shop";
 
 			const cartCounts = document.querySelectorAll<HTMLElement>("[data-cart-count]");
 			const updateCartCount = () => {
@@ -379,12 +380,14 @@ const wordmarkLength = [...siteTitle].length;
 				if (!button || button.disabled) return;
 
 				const productSlug = button.dataset.productSlug;
-				const crmId = button.dataset.productId;
+				const productId = button.dataset.productId;
+				const crmId = button.dataset.productCrmId;
+				const currency = normalizeCurrency(button.dataset.productCurrency);
 				const title = button.dataset.productTitle;
 				const priceMinor = Number(button.dataset.productPriceMinor);
 				if (!productSlug || !title || !Number.isSafeInteger(priceMinor) || priceMinor <= 0) return;
 
-				addShopCartLine({ productSlug, crmId, title, priceMinor });
+				addShopCartLine({ productSlug, productId, crmId, currency, title, priceMinor });
 				const label = button.textContent;
 				button.textContent = "Added";
 				window.setTimeout(() => {

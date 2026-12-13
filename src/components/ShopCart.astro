@@ -1,6 +1,6 @@
 ---
 import { getPluginSetting } from "emdash";
-import { formatUah } from "../utils/shop";
+import { formatPrice } from "../utils/shop";
 
 const orderApiUrl =
 	(await getPluginSetting<string>("site-shop", "orderApiUrl")) ||
@@ -15,7 +15,7 @@ const orderApiUrl =
 		<p class="shop-cart__empty" data-cart-empty>Your cart is empty. <a href="/">Return home</a>.</p>
 		<div data-cart-content hidden>
 			<ul class="shop-cart__lines" data-cart-lines role="list"></ul>
-			<p class="shop-cart__total">Total: <strong data-cart-total>{formatUah(0)}</strong></p>
+			<p class="shop-cart__total">Total: <strong data-cart-total>{formatPrice(0)}</strong></p>
 			<p class="shop-cart__payment-note">
 				Online payment and email notifications are not configured. Submitting saves an order request in the admin for manual follow-up.
 			</p>
@@ -59,11 +59,16 @@ const orderApiUrl =
 		const form = root.querySelector("[data-cart-form]");
 		const statusElement = root.querySelector("[data-cart-status]");
 		const submitButton = root.querySelector("[data-cart-submit]");
-		const currencyFormatter = new Intl.NumberFormat("uk-UA", {
-			style: "currency",
-			currency: "UAH",
+		const CURRENCIES = ["UAH", "USD"];
+		const amountFormatter = new Intl.NumberFormat("uk-UA", {
+			minimumFractionDigits: 0,
 			maximumFractionDigits: 2,
 		});
+
+		// Lines saved before currencies existed have none: they are UAH.
+		function currencyOf(item) {
+			return CURRENCIES.includes(item.currency) ? item.currency : "UAH";
+		}
 
 		function isCartLine(value) {
 			return (
@@ -72,7 +77,9 @@ const orderApiUrl =
 				!Array.isArray(value) &&
 				typeof value.productSlug === "string" &&
 				value.productSlug.length > 0 &&
+				(value.productId === undefined || typeof value.productId === "string") &&
 				(value.crmId === undefined || typeof value.crmId === "string") &&
+				(value.currency === undefined || CURRENCIES.includes(value.currency)) &&
 				typeof value.title === "string" &&
 				Number.isSafeInteger(value.priceMinor) &&
 				value.priceMinor > 0 &&
@@ -116,8 +123,17 @@ const orderApiUrl =
 			return button;
 		}
 
-		function formatMinorUnits(amount) {
-			return currencyFormatter.format(amount / 100);
+		function formatMinorUnits(amount, currency) {
+			const value = amountFormatter.format(amount / 100);
+			return currency === "USD" ? "$" + value : value + " грн";
+		}
+
+		// Each currency is summed separately: "100 грн + $20".
+		function formatTotals(totals) {
+			const parts = CURRENCIES.filter((currency) => totals[currency] > 0).map((currency) =>
+				formatMinorUnits(totals[currency], currency),
+			);
+			return parts.length > 0 ? parts.join(" + ") : formatMinorUnits(0, "UAH");
 		}
 
 		function renderCart() {
@@ -126,9 +142,10 @@ const orderApiUrl =
 			cartContent.hidden = cart.length === 0;
 			linesElement.replaceChildren();
 
-			let totalMinor = 0;
+			const totals = {};
 			for (const item of cart) {
-				totalMinor += item.priceMinor * item.quantity;
+				const currency = currencyOf(item);
+				totals[currency] = (totals[currency] ?? 0) + item.priceMinor * item.quantity;
 				const row = document.createElement("li");
 				row.className = "shop-cart__line";
 
@@ -139,7 +156,7 @@ const orderApiUrl =
 				title.textContent = item.title;
 				const price = document.createElement("p");
 				price.className = "shop-cart__unit-price";
-				price.textContent = `${formatMinorUnits(item.priceMinor)} each`;
+				price.textContent = `${formatMinorUnits(item.priceMinor, currency)} each`;
 				description.append(title, price);
 
 				const quantity = document.createElement("div");
@@ -154,13 +171,13 @@ const orderApiUrl =
 
 				const lineTotal = document.createElement("strong");
 				lineTotal.className = "shop-cart__line-total";
-				lineTotal.textContent = formatMinorUnits(item.priceMinor * item.quantity);
+				lineTotal.textContent = formatMinorUnits(item.priceMinor * item.quantity, currency);
 				const remove = makeButton("Remove", "remove", item.productSlug);
 				remove.className = "shop-cart__remove";
 				row.append(description, quantity, lineTotal, remove);
 				linesElement.append(row);
 			}
-			totalElement.textContent = formatMinorUnits(totalMinor);
+			totalElement.textContent = formatTotals(totals);
 		}
 
 		function isRecord(value) {
@@ -214,10 +231,16 @@ const orderApiUrl =
 						phone: formData.get("phone"),
 						website: formData.get("website"),
 						items: cart.map((item) => {
-							const crmId = item.crmId?.trim();
+							const productId = item.productId?.trim() || undefined;
+							const crmId = item.crmId?.trim() || undefined;
+							// id: the CRM product ID when set, otherwise the product's own ID.
+							const id = crmId || productId;
 							return {
-								...(crmId ? { id: crmId } : {}),
+								...(id ? { id } : {}),
+								...(productId ? { productId } : {}),
+								...(crmId ? { crmId } : {}),
 								slug: item.productSlug,
+								currency: currencyOf(item),
 								quantity: item.quantity,
 								unitPriceMinor: item.priceMinor,
 							};
@@ -236,10 +259,18 @@ const orderApiUrl =
 						result.code === "PRICE_CHANGED" &&
 						currentPrices
 					) {
+						const currentCurrencies = isRecord(result.currentCurrencies)
+							? result.currentCurrencies
+							: {};
 						const updated = cart.map((item) => {
 							const price = currentPrices[item.productSlug];
+							const currency = currentCurrencies[item.productSlug];
 							return Number.isSafeInteger(price) && price > 0
-								? { ...item, priceMinor: price }
+								? {
+										...item,
+										priceMinor: price,
+										...(CURRENCIES.includes(currency) ? { currency } : {}),
+									}
 								: item;
 						});
 						saveCart(updated);
