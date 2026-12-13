@@ -1,0 +1,128 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"collections": [
+		{
+			"slug": "products",
+			"label": "Products",
+			"labelSingular": "Product",
+			"group": "Shop",
+			"icon": "shopping-cart",
+			"urlPattern": "/shop/{slug}",
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"seo"
+			],
+			"listColumns": [
+				"title",
+				"price_uah",
+				"currency",
+				"active",
+				"in_stock"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Product name",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "crm_id",
+					"label": "CRM product ID (optional)",
+					"type": "string"
+				},
+				{
+					"slug": "sku",
+					"label": "SKU",
+					"type": "string"
+				},
+				{
+					"slug": "currency",
+					"label": "Currency",
+					"type": "select",
+					"required": true,
+					"validation": {
+						"options": [
+							"UAH",
+							"USD"
+						]
+					},
+					"defaultValue": "UAH"
+				},
+				{
+					"slug": "price_uah",
+					"label": "Price (in the selected currency)",
+					"type": "number",
+					"required": true,
+					"validation": {
+						"min": 0.01
+					}
+				},
+				{
+					"slug": "compare_at_uah",
+					"label": "Old price (same currency, optional)",
+					"type": "number",
+					"validation": {
+						"min": 0
+					}
+				},
+				{
+					"slug": "description",
+					"label": "Description",
+					"type": "text"
+				},
+				{
+					"slug": "image",
+					"label": "Product image",
+					"type": "image"
+				},
+				{
+					"slug": "gallery",
+					"label": "Additional product photos",
+					"type": "repeater",
+					"validation": {
+						"minItems": 0,
+						"maxItems": 12,
+						"subFields": [
+							{
+								"slug": "image",
+								"label": "Photo",
+								"type": "image",
+								"required": true
+							},
+							{
+								"slug": "alt",
+								"label": "Image description",
+								"type": "string"
+							}
+						]
+					}
+				},
+				{
+					"slug": "category",
+					"label": "Product category",
+					"type": "reference",
+					"validation": {
+						"relation": "product_categories_products",
+						"relationSide": "child"
+					}
+				},
+				{
+					"slug": "active",
+					"label": "Show in shop",
+					"type": "boolean",
+					"defaultValue": true
+				},
+				{
+					"slug": "in_stock",
+					"label": "In stock",
+					"type": "boolean",
+					"defaultValue": true
+				}
+			]
+		}
+	]
+}

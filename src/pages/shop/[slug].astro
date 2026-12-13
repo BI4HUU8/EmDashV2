@@ -3,7 +3,7 @@ import { decodeSlug, getEmDashCollection, getEmDashEntry, getSeoMeta, getSiteSet
 import Base from "../../layouts/Base.astro";
 import MarketingBlocks from "../../components/MarketingBlocks.astro";
 import ShopProductDetail from "../../components/ShopProductDetail.astro";
-import { isEnabled, toMinorUnits } from "../../utils/shop";
+import { isEnabled, normalizeCurrency, toMinorUnits } from "../../utils/shop";
 import { resolvePublicSiteUrl } from "../../utils/site";
 
 export async function getStaticPaths() {
@@ -65,7 +65,7 @@ const productStructuredData = {
 			? {
 					"@type": "Offer",
 					url: productUrl,
-					priceCurrency: "UAH",
+					priceCurrency: normalizeCurrency(product.data.currency),
 					price: product.data.price_uah.toFixed(2),
 					availability: isEnabled(product.data.in_stock)
 						? "https://schema.org/InStock"

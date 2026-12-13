@@ -2,7 +2,7 @@
 import { Image } from "emdash/ui";
 import type { ContentEntry } from "emdash";
 import type { Product } from "../../../emdash-env";
-import { formatUah, isEnabled, toMinorUnits } from "../../utils/shop";
+import { formatPrice, isEnabled, normalizeCurrency, toMinorUnits } from "../../utils/shop";
 
 interface Props {
 	product: ContentEntry<Product>;
@@ -10,6 +10,7 @@ interface Props {
 
 const { product } = Astro.props;
 const { title, image, price_uah, compare_at_uah, in_stock } = product.data;
+const currency = normalizeCurrency(product.data.currency);
 const priceMinor = toMinorUnits(price_uah);
 const available = isEnabled(in_stock);
 ---
@@ -31,9 +32,9 @@ const available = isEnabled(in_stock);
 	<div class="product-card__details">
 		<h3 class="product-card__title"><a href={`/shop/${product.id}`}>{title}</a></h3>
 		<div class="product-card__prices">
-			<span class="product-card__price">{formatUah(price_uah)}</span>
+			<span class="product-card__price">{formatPrice(price_uah, currency)}</span>
 			{typeof compare_at_uah === "number" && compare_at_uah > price_uah && (
-				<del class="product-card__old-price">{formatUah(compare_at_uah)}</del>
+				<del class="product-card__old-price">{formatPrice(compare_at_uah, currency)}</del>
 			)}
 		</div>
 		{available && priceMinor !== null ? (
@@ -42,7 +43,9 @@ const available = isEnabled(in_stock);
 				type="button"
 				data-add-to-cart
 				data-product-slug={product.id}
-				data-product-id={product.data.crm_id || undefined}
+				data-product-id={product.data.id}
+				data-product-crm-id={product.data.crm_id || undefined}
+				data-product-currency={currency}
 				data-product-title={title}
 				data-product-price-minor={priceMinor}
 			>

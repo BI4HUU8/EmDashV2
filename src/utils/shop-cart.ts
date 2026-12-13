@@ -1,6 +1,12 @@
+import { isShopCurrency, type ShopCurrency } from "./shop";
+
 export interface ShopCartLine {
 	productSlug: string;
+	/** EmDash database ID of the product (ULID). Carts saved before it existed lack it. */
+	productId?: string;
 	crmId?: string;
+	/** Missing in carts saved before currencies existed: those lines are UAH. */
+	currency?: ShopCurrency;
 	title: string;
 	priceMinor: number;
 	quantity: number;
@@ -15,7 +21,9 @@ function isCartLine(value: unknown): value is ShopCartLine {
 	return (
 		typeof line.productSlug === "string" &&
 		line.productSlug.length > 0 &&
+		(line.productId === undefined || typeof line.productId === "string") &&
 		(line.crmId === undefined || typeof line.crmId === "string") &&
+		(line.currency === undefined || isShopCurrency(line.currency)) &&
 		typeof line.title === "string" &&
 		Number.isSafeInteger(line.priceMinor) &&
 		(line.priceMinor as number) > 0 &&
@@ -61,7 +69,9 @@ export function addShopCartLine(line: Omit<ShopCartLine, "quantity">): void {
 	const cart = readShopCart();
 	const existing = cart.find((item) => item.productSlug === line.productSlug);
 	if (existing) {
+		existing.productId = line.productId;
 		existing.crmId = line.crmId;
+		existing.currency = line.currency;
 		existing.title = line.title;
 		existing.priceMinor = line.priceMinor;
 		existing.quantity = Math.min(10, existing.quantity + 1);

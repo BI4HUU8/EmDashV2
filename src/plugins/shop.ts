@@ -5,12 +5,19 @@ import {
 	ulid,
 	type KVAccess,
 } from "emdash";
-import { isEnabled, toMinorUnits } from "../utils/shop";
+import {
+	isEnabled,
+	isShopCurrency,
+	normalizeCurrency,
+	toMinorUnits,
+	type ShopCurrency,
+} from "../utils/shop";
 
 interface SubmittedItem {
 	slug: string;
 	quantity: number;
 	unitPriceMinor: number;
+	currency?: ShopCurrency;
 }
 
 interface RateLimitRecord {
@@ -19,11 +26,15 @@ interface RateLimitRecord {
 }
 
 interface OrderLine {
+	/** The CRM product ID when set, otherwise the product's own ID. */
+	id: string;
 	productId: string;
+	crmId: string | null;
 	productSlug: string;
 	title: string;
 	sku: string | null;
 	quantity: number;
+	currency: ShopCurrency;
 	unitPriceMinor: number;
 	lineTotalMinor: number;
 }
@@ -39,7 +50,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isSubmittedItem(value: unknown): value is SubmittedItem {
 	if (!isRecord(value)) return false;
-	const { slug, quantity, unitPriceMinor } = value;
+	const { slug, quantity, unitPriceMinor, currency } = value;
 	return (
 		typeof slug === "string" &&
 		slug.length > 0 &&
@@ -50,7 +61,8 @@ function isSubmittedItem(value: unknown): value is SubmittedItem {
 		quantity <= 10 &&
 		typeof unitPriceMinor === "number" &&
 		Number.isSafeInteger(unitPriceMinor) &&
-		unitPriceMinor > 0
+		unitPriceMinor > 0 &&
+		(currency === undefined || isShopCurrency(currency))
 	);
 }
 
@@ -201,8 +213,9 @@ export default definePlugin({
 				}
 
 				const currentPrices: Record<string, number> = {};
+				const currentCurrencies: Record<string, ShopCurrency> = {};
 				const orderLines: OrderLine[] = [];
-				let totalMinor = 0;
+				const totalsMinor: Record<ShopCurrency, number> = { UAH: 0, USD: 0 };
 				for (let index = 0; index < submittedItems.length; index++) {
 					const submitted = submittedItems[index];
 					const product = lookups[index].entry;
@@ -222,7 +235,7 @@ export default definePlugin({
 							? toMinorUnits(product.data.price_uah)
 							: null;
 					if (priceMinor === null) {
-						console.error(`[shop] Product ${product.id} has an invalid UAH price`);
+						console.error(`[shop] Product ${product.id} has an invalid price`);
 						throw new PluginRouteError(
 							"PRODUCT_PRICE_INVALID",
 							"A product price needs to be corrected.",
@@ -230,33 +243,48 @@ export default definePlugin({
 						);
 					}
 
+					const currency = normalizeCurrency(product.data.currency);
 					currentPrices[submitted.slug] = priceMinor;
-					if (submitted.unitPriceMinor !== priceMinor) continue;
+					currentCurrencies[submitted.slug] = currency;
+					if (
+						submitted.unitPriceMinor !== priceMinor ||
+						normalizeCurrency(submitted.currency) !== currency
+					) {
+						continue;
+					}
 
 					const lineTotalMinor = priceMinor * submitted.quantity;
-					if (!Number.isSafeInteger(lineTotalMinor) || totalMinor > 1_000_000_000 - lineTotalMinor) {
+					if (!Number.isSafeInteger(lineTotalMinor) || totalsMinor[currency] > 1_000_000_000 - lineTotalMinor) {
 						throw PluginRouteError.badRequest("The order total is too large.");
 					}
-					totalMinor += lineTotalMinor;
+					totalsMinor[currency] += lineTotalMinor;
+					const crmId = product.data.crm_id?.trim() || null;
 					orderLines.push({
+						id: crmId ?? product.data.id,
 						productId: product.data.id,
+						crmId,
 						productSlug: product.id,
 						title: product.data.title,
 						sku: product.data.sku || null,
 						quantity: submitted.quantity,
+						currency,
 						unitPriceMinor: priceMinor,
 						lineTotalMinor,
 					});
 				}
 
 				if (
-					submittedItems.some((item) => item.unitPriceMinor !== currentPrices[item.slug])
+					submittedItems.some(
+						(item) =>
+							item.unitPriceMinor !== currentPrices[item.slug] ||
+							normalizeCurrency(item.currency) !== currentCurrencies[item.slug],
+					)
 				) {
 					throw new PluginRouteError(
 						"PRICE_CHANGED",
 						"A product price changed. Review the updated cart before submitting.",
 						409,
-						{ currentPrices },
+						{ currentPrices, currentCurrencies },
 					);
 				}
 
@@ -275,7 +303,8 @@ export default definePlugin({
 					customer_email: email,
 					customer_phone: phone,
 					items: orderLines,
-					total_uah: totalMinor / 100,
+					// UAH lines only; each line in `items` records its own currency.
+					total_uah: totalsMinor.UAH / 100,
 					order_status: "new",
 				});
 
