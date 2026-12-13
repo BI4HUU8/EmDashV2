@@ -1,43 +1,119 @@
 ---
-import { getPluginSetting } from "emdash";
+import { getPluginSetting, sanitizeHref } from "emdash";
 import { formatPrice } from "../utils/shop";
+
+export interface CartLabels {
+	emptyText: string;
+	emptyLinkLabel: string;
+	emptyLinkUrl: string;
+	eachLabel: string;
+	removeLabel: string;
+	totalLabel: string;
+	paymentNote: string;
+	formHeading: string;
+	nameLabel: string;
+	emailLabel: string;
+	phoneLabel: string;
+	optionalLabel: string;
+	submitLabel: string;
+	successMessage: string;
+	referenceLabel: string;
+	priceChangedMessage: string;
+	errorMessage: string;
+}
+
+const defaultCartLabels: CartLabels = {
+	emptyText: "Ваш кошик порожній.",
+	emptyLinkLabel: "Повернутися на головну",
+	emptyLinkUrl: "/",
+	eachLabel: "за шт.",
+	removeLabel: "Видалити",
+	totalLabel: "Разом:",
+	paymentNote:
+		"Онлайн-оплата не підключена. Після відправки замовлення ми зв'яжемося з вами для підтвердження.",
+	formHeading: "Контактні дані",
+	nameLabel: "Ім'я",
+	emailLabel: "Email",
+	phoneLabel: "Телефон",
+	optionalLabel: "(необов'язково)",
+	submitLabel: "Надіслати замовлення",
+	successMessage: "Замовлення прийнято! Ми зв'яжемося з вами найближчим часом.",
+	referenceLabel: "Номер замовлення:",
+	priceChangedMessage: "Ціни змінилися. Перевірте оновлену суму та надішліть замовлення ще раз.",
+	errorMessage: "Не вдалося надіслати замовлення. Спробуйте ще раз.",
+};
+
+interface Props {
+	/** Rendered as the page h1 when set (used when there is no Cart page in the admin). */
+	headline?: string;
+	labels?: Partial<CartLabels>;
+	anchorId?: string;
+}
+
+const { headline, labels: overrides = {}, anchorId } = Astro.props;
+// Empty strings from the admin fall back to defaults, except for fields that may be cleared to hide.
+const clearable = new Set<keyof CartLabels>(["emptyLinkLabel", "paymentNote", "optionalLabel", "referenceLabel"]);
+const labels = { ...defaultCartLabels };
+for (const [key, value] of Object.entries(overrides) as [keyof CartLabels, string | undefined][]) {
+	if (typeof value !== "string") continue;
+	if (value.trim() === "" && !clearable.has(key)) continue;
+	labels[key] = value;
+}
+const emptyLinkUrl = sanitizeHref(labels.emptyLinkUrl || "/");
+const clientLabels = {
+	eachLabel: labels.eachLabel,
+	removeLabel: labels.removeLabel,
+	successMessage: labels.successMessage,
+	referenceLabel: labels.referenceLabel,
+	priceChangedMessage: labels.priceChangedMessage,
+	errorMessage: labels.errorMessage,
+};
 
 const orderApiUrl =
 	(await getPluginSetting<string>("site-shop", "orderApiUrl")) ||
 	"https://crm-public.be4huu.workers.dev/api/public/order";
 ---
 
-<section class="section shop-cart" data-shop-cart data-order-api-url={orderApiUrl}>
+<section
+	id={anchorId || undefined}
+	class="section shop-cart"
+	data-shop-cart
+	data-order-api-url={orderApiUrl}
+	data-labels={JSON.stringify(clientLabels)}
+>
 	<div class="container">
-		<header class="section-header">
-			<h1 class="section-headline">Your cart</h1>
-		</header>
-		<p class="shop-cart__empty" data-cart-empty>Your cart is empty. <a href="/">Return home</a>.</p>
+		{headline && (
+			<header class="section-header">
+				<h1 class="section-headline">{headline}</h1>
+			</header>
+		)}
+		<p class="shop-cart__empty" data-cart-empty>
+			{labels.emptyText}
+			{labels.emptyLinkLabel && <> <a href={emptyLinkUrl}>{labels.emptyLinkLabel}</a></>}
+		</p>
 		<div data-cart-content hidden>
 			<ul class="shop-cart__lines" data-cart-lines role="list"></ul>
-			<p class="shop-cart__total">Total: <strong data-cart-total>{formatPrice(0)}</strong></p>
-			<p class="shop-cart__payment-note">
-				Online payment and email notifications are not configured. Submitting saves an order request in the admin for manual follow-up.
-			</p>
+			<p class="shop-cart__total">{labels.totalLabel} <strong data-cart-total>{formatPrice(0)}</strong></p>
+			{labels.paymentNote && <p class="shop-cart__payment-note">{labels.paymentNote}</p>}
 			<form class="shop-cart__form" data-cart-form>
-				<h2>Contact details</h2>
+				<h2>{labels.formHeading}</h2>
 				<label>
-					Name
+					{labels.nameLabel}
 					<input name="name" autocomplete="name" required minlength="2" maxlength="100" />
 				</label>
 				<label>
-					Email
+					{labels.emailLabel}
 					<input name="email" type="email" autocomplete="email" required maxlength="254" />
 				</label>
 				<label>
-					Phone <span>(optional)</span>
+					<span>{labels.phoneLabel} {labels.optionalLabel && <span class="shop-cart__optional">{labels.optionalLabel}</span>}</span>
 					<input name="phone" type="tel" autocomplete="tel" maxlength="40" />
 				</label>
 				<label class="shop-cart__honeypot" aria-hidden="true">
 					Website
 					<input name="website" tabindex="-1" autocomplete="off" />
 				</label>
-				<button class="btn" type="submit" data-cart-submit>Submit order request</button>
+				<button class="btn" type="submit" data-cart-submit>{labels.submitLabel}</button>
 				<p class="shop-cart__status" data-cart-status role="status" aria-live="polite"></p>
 			</form>
 		</div>
@@ -52,6 +128,12 @@ const orderApiUrl =
 		if (!root) return;
 
 		const orderUrl = root.dataset.orderApiUrl;
+		let labels = {};
+		try {
+			labels = JSON.parse(root.dataset.labels || "{}");
+		} catch {
+			labels = {};
+		}
 		const cartContent = root.querySelector("[data-cart-content]");
 		const emptyState = root.querySelector("[data-cart-empty]");
 		const linesElement = root.querySelector("[data-cart-lines]");
@@ -156,7 +238,7 @@ const orderApiUrl =
 				title.textContent = item.title;
 				const price = document.createElement("p");
 				price.className = "shop-cart__unit-price";
-				price.textContent = `${formatMinorUnits(item.priceMinor, currency)} each`;
+				price.textContent = `${formatMinorUnits(item.priceMinor, currency)} ${labels.eachLabel || ""}`.trim();
 				description.append(title, price);
 
 				const quantity = document.createElement("div");
@@ -172,7 +254,7 @@ const orderApiUrl =
 				const lineTotal = document.createElement("strong");
 				lineTotal.className = "shop-cart__line-total";
 				lineTotal.textContent = formatMinorUnits(item.priceMinor * item.quantity, currency);
-				const remove = makeButton("Remove", "remove", item.productSlug);
+				const remove = makeButton(labels.removeLabel || "Remove", "remove", item.productSlug);
 				remove.className = "shop-cart__remove";
 				row.append(description, quantity, lineTotal, remove);
 				linesElement.append(row);
@@ -275,14 +357,13 @@ const orderApiUrl =
 						});
 						saveCart(updated);
 						renderCart();
-						statusElement.textContent =
-							"Product prices changed. Review the updated total and submit again.";
+						statusElement.textContent = labels.priceChangedMessage;
 						return;
 					}
 					throw new Error(
 						isRecord(result) && typeof result.message === "string"
 							? result.message
-							: "The order could not be submitted. Please try again.",
+							: labels.errorMessage,
 					);
 				}
 
@@ -290,14 +371,13 @@ const orderApiUrl =
 				form.reset();
 				renderCart();
 				const orderCode =
-					isRecord(result) && typeof result.orderCode === "string"
-						? ` Your reference is ${result.orderCode}.`
+					isRecord(result) && typeof result.orderCode === "string" && labels.referenceLabel
+						? ` ${labels.referenceLabel} ${result.orderCode}`
 						: "";
-				statusElement.textContent =
-					`Order request saved.${orderCode} The shop will follow up manually.`;
+				statusElement.textContent = `${labels.successMessage}${orderCode}`;
 			} catch (error) {
 				statusElement.textContent =
-					error instanceof Error ? error.message : "The order could not be submitted.";
+					error instanceof Error && error.message ? error.message : labels.errorMessage;
 			} finally {
 				submitButton.disabled = false;
 			}
@@ -314,7 +394,7 @@ const orderApiUrl =
 	})();
 </script>
 
-<style>
+<style is:global>
 	.shop-cart__empty {
 		color: var(--color-muted);
 	}
@@ -407,7 +487,7 @@ const orderApiUrl =
 		font-weight: 500;
 	}
 
-	.shop-cart__form label span {
+	.shop-cart__form .shop-cart__optional {
 		color: var(--color-muted);
 		font-weight: 400;
 	}

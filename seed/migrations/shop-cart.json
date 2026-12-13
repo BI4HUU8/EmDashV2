@@ -1,0 +1,108 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"blockTypes": [
+		{
+			"slug": "shop_cart",
+			"label": "Cart",
+			"description": "Shopping cart: product lines, total and the order form. Used by the Cart page (/cart).",
+			"icon": "shopping-cart",
+			"category": "Shop",
+			"currentVersion": 1,
+			"versions": [
+				{
+					"version": 1,
+					"fields": [
+						{ "slug": "empty_text", "label": "Empty cart text", "type": "string", "defaultValue": "Ваш кошик порожній." },
+						{ "slug": "empty_link_label", "label": "Empty cart link text (clear to hide)", "type": "string", "defaultValue": "Повернутися на головну" },
+						{ "slug": "empty_link_url", "label": "Empty cart link URL", "type": "string", "defaultValue": "/" },
+						{ "slug": "each_label", "label": "Text after unit price (e.g. «за шт.»)", "type": "string", "defaultValue": "за шт." },
+						{ "slug": "remove_label", "label": "Remove button text", "type": "string", "defaultValue": "Видалити" },
+						{ "slug": "total_label", "label": "Total label", "type": "string", "defaultValue": "Разом:" },
+						{ "slug": "payment_note", "label": "Note under the total (clear to hide)", "type": "text", "defaultValue": "Онлайн-оплата не підключена. Після відправки замовлення ми зв'яжемося з вами для підтвердження." },
+						{ "slug": "form_heading", "label": "Form heading", "type": "string", "defaultValue": "Контактні дані" },
+						{ "slug": "name_label", "label": "Name field label", "type": "string", "defaultValue": "Ім'я" },
+						{ "slug": "email_label", "label": "Email field label", "type": "string", "defaultValue": "Email" },
+						{ "slug": "phone_label", "label": "Phone field label", "type": "string", "defaultValue": "Телефон" },
+						{ "slug": "optional_label", "label": "Optional field mark", "type": "string", "defaultValue": "(необов'язково)" },
+						{ "slug": "submit_label", "label": "Submit button text", "type": "string", "defaultValue": "Надіслати замовлення" },
+						{ "slug": "success_message", "label": "Message after a successful order", "type": "text", "defaultValue": "Замовлення прийнято! Ми зв'яжемося з вами найближчим часом." },
+						{ "slug": "reference_label", "label": "Order number label (shown after the success message)", "type": "string", "defaultValue": "Номер замовлення:" },
+						{ "slug": "price_changed_message", "label": "Message when prices changed", "type": "text", "defaultValue": "Ціни змінилися. Перевірте оновлену суму та надішліть замовлення ще раз." },
+						{ "slug": "error_message", "label": "Message when the order fails", "type": "text", "defaultValue": "Не вдалося надіслати замовлення. Спробуйте ще раз." },
+						{
+							"slug": "anchor_id",
+							"label": "Section ID (lowercase, for links like /cart#cart)",
+							"type": "string",
+							"validation": { "pattern": "^(?:$|[a-z][a-z0-9_-]*)$" }
+						}
+					]
+				}
+			]
+		}
+	],
+	"collections": [
+		{
+			"slug": "pages",
+			"label": "Pages",
+			"labelSingular": "Page",
+			"urlPattern": "/{slug}",
+			"supports": ["drafts", "revisions", "preview", "seo"],
+			"fields": [
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "blocks",
+					"validation": {
+						"allowedTypes": [
+							"marketing_hero", "marketing_features", "marketing_testimonials", "marketing_pricing",
+							"marketing_faq", "marketing_logos", "marketing_split", "marketing_stats", "marketing_cta",
+							"marketing_contact", "marketing_text", "marketing_code", "shop_products", "shop_categories",
+							"shop_featured", "shop_benefits", "shop_promo", "shop_product_detail", "marketing_steps",
+							"marketing_team", "marketing_gallery", "marketing_bento", "marketing_timeline",
+							"marketing_comparison", "marketing_quote", "marketing_cards", "marketing_banner",
+							"marketing_video", "shop_cart"
+						],
+						"maxItems": 20
+					}
+				}
+			]
+		}
+	],
+	"content": {
+		"pages": [
+			{
+				"id": "cart",
+				"slug": "cart",
+				"status": "published",
+				"data": {
+					"title": "Ваш кошик",
+					"content": [
+						{
+							"_type": "shop_cart",
+							"_version": 1,
+							"_key": "cart",
+							"empty_text": "Ваш кошик порожній.",
+							"empty_link_label": "Повернутися на головну",
+							"empty_link_url": "/",
+							"each_label": "за шт.",
+							"remove_label": "Видалити",
+							"total_label": "Разом:",
+							"payment_note": "Онлайн-оплата не підключена. Після відправки замовлення ми зв'яжемося з вами для підтвердження.",
+							"form_heading": "Контактні дані",
+							"name_label": "Ім'я",
+							"email_label": "Email",
+							"phone_label": "Телефон",
+							"optional_label": "(необов'язково)",
+							"submit_label": "Надіслати замовлення",
+							"success_message": "Замовлення прийнято! Ми зв'яжемося з вами найближчим часом.",
+							"reference_label": "Номер замовлення:",
+							"price_changed_message": "Ціни змінилися. Перевірте оновлену суму та надішліть замовлення ще раз.",
+							"error_message": "Не вдалося надіслати замовлення. Спробуйте ще раз."
+						}
+					]
+				}
+			}
+		]
+	}
+}

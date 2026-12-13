@@ -1,0 +1,33 @@
+---
+import type { BlockComponentProps } from "emdash/ui";
+import type { PageContentBlock } from "../../../emdash-env";
+import ShopCart from "../ShopCart.astro";
+
+type CartBlock = Extract<PageContentBlock, { _type: "shop_cart" }>;
+type Props = BlockComponentProps<CartBlock>;
+
+const { value } = Astro.props;
+---
+
+<ShopCart
+	anchorId={value.anchor_id ?? undefined}
+	labels={{
+		emptyText: value.empty_text ?? undefined,
+		emptyLinkLabel: value.empty_link_label ?? undefined,
+		emptyLinkUrl: value.empty_link_url ?? undefined,
+		eachLabel: value.each_label ?? undefined,
+		removeLabel: value.remove_label ?? undefined,
+		totalLabel: value.total_label ?? undefined,
+		paymentNote: value.payment_note ?? undefined,
+		formHeading: value.form_heading ?? undefined,
+		nameLabel: value.name_label ?? undefined,
+		emailLabel: value.email_label ?? undefined,
+		phoneLabel: value.phone_label ?? undefined,
+		optionalLabel: value.optional_label ?? undefined,
+		submitLabel: value.submit_label ?? undefined,
+		successMessage: value.success_message ?? undefined,
+		referenceLabel: value.reference_label ?? undefined,
+		priceChangedMessage: value.price_changed_message ?? undefined,
+		errorMessage: value.error_message ?? undefined,
+	}}
+/>

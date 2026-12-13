@@ -1,8 +1,43 @@
 ---
+import { getEmDashEntry, getSeoMeta, getSiteSettings } from "emdash";
 import Base from "../layouts/Base.astro";
+import PageView from "../components/PageView.astro";
 import ShopCart from "../components/ShopCart.astro";
+import { resolvePublicSiteUrl } from "../utils/site";
+
+// The cart page is edited in the admin as Pages → "cart" (a page with the Cart block).
+// Without that page, the cart falls back to its built-in texts.
+const [{ entry: page, cacheHint }, settings] = await Promise.all([
+	getEmDashEntry("pages", "cart"),
+	getSiteSettings(),
+]);
+if (page && Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const seo = page
+	? getSeoMeta(page, {
+			siteUrl: resolvePublicSiteUrl(settings, Astro.url.origin),
+			path: "/cart",
+			defaultDescription: "Перегляньте кошик і надішліть замовлення.",
+		})
+	: null;
 ---
 
-<Base title="Cart" pageTitle="Cart" description="Review your cart and submit an order request.">
-	<ShopCart />
-</Base>
+{
+	page ? (
+		<Base
+			title={seo!.title}
+			pageTitle={page.data.title}
+			description={seo!.description}
+			image={seo!.ogImage}
+			canonical={seo!.canonical}
+			robots={seo!.robots}
+			content={{ collection: "pages", id: page.data.id, slug: page.id }}
+		>
+			<PageView page={page} />
+		</Base>
+	) : (
+		<Base title="Кошик" pageTitle="Кошик" description="Перегляньте кошик і надішліть замовлення.">
+			<ShopCart headline="Ваш кошик" />
+		</Base>
+	)
+}

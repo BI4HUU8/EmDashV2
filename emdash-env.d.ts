@@ -374,7 +374,33 @@ export interface PageContentMarketingVideoV1Block {
 
 export type PageContentMarketingVideoBlock = PageContentMarketingVideoV1Block;
 
-export type PageContentBlock = PageContentMarketingHeroBlock | PageContentMarketingFeaturesBlock | PageContentMarketingTestimonialsBlock | PageContentMarketingPricingBlock | PageContentMarketingFaqBlock | PageContentMarketingLogosBlock | PageContentMarketingSplitBlock | PageContentMarketingStatsBlock | PageContentMarketingCtaBlock | PageContentMarketingContactBlock | PageContentMarketingTextBlock | PageContentMarketingCodeBlock | PageContentShopProductsBlock | PageContentShopCategoriesBlock | PageContentShopFeaturedBlock | PageContentShopBenefitsBlock | PageContentShopPromoBlock | PageContentShopProductDetailBlock | PageContentMarketingStepsBlock | PageContentMarketingTeamBlock | PageContentMarketingGalleryBlock | PageContentMarketingBentoBlock | PageContentMarketingTimelineBlock | PageContentMarketingComparisonBlock | PageContentMarketingQuoteBlock | PageContentMarketingCardsBlock | PageContentMarketingBannerBlock | PageContentMarketingVideoBlock;
+export interface PageContentShopCartV1Block {
+  _type: "shop_cart";
+  _version: 1;
+  _key: string;
+  "empty_text"?: string | null;
+  "empty_link_label"?: string | null;
+  "empty_link_url"?: string | null;
+  "each_label"?: string | null;
+  "remove_label"?: string | null;
+  "total_label"?: string | null;
+  "payment_note"?: string | null;
+  "form_heading"?: string | null;
+  "name_label"?: string | null;
+  "email_label"?: string | null;
+  "phone_label"?: string | null;
+  "optional_label"?: string | null;
+  "submit_label"?: string | null;
+  "success_message"?: string | null;
+  "reference_label"?: string | null;
+  "price_changed_message"?: string | null;
+  "error_message"?: string | null;
+  "anchor_id"?: string | null;
+}
+
+export type PageContentShopCartBlock = PageContentShopCartV1Block;
+
+export type PageContentBlock = PageContentMarketingHeroBlock | PageContentMarketingFeaturesBlock | PageContentMarketingTestimonialsBlock | PageContentMarketingPricingBlock | PageContentMarketingFaqBlock | PageContentMarketingLogosBlock | PageContentMarketingSplitBlock | PageContentMarketingStatsBlock | PageContentMarketingCtaBlock | PageContentMarketingContactBlock | PageContentMarketingTextBlock | PageContentMarketingCodeBlock | PageContentShopProductsBlock | PageContentShopCategoriesBlock | PageContentShopFeaturedBlock | PageContentShopBenefitsBlock | PageContentShopPromoBlock | PageContentShopProductDetailBlock | PageContentMarketingStepsBlock | PageContentMarketingTeamBlock | PageContentMarketingGalleryBlock | PageContentMarketingBentoBlock | PageContentMarketingTimelineBlock | PageContentMarketingComparisonBlock | PageContentMarketingQuoteBlock | PageContentMarketingCardsBlock | PageContentMarketingBannerBlock | PageContentMarketingVideoBlock | PageContentShopCartBlock;
 
 export interface Page {
   id: string;
