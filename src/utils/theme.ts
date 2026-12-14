@@ -126,9 +126,19 @@ export function buildSiteTheme(settings: Record<string, unknown>): SiteTheme {
 	const fontSize = num(settings.fontSizeBase);
 	if (fontSize >= 12 && fontSize <= 24) set("--font-size-base", `${fontSize / 16}rem`);
 
+	// Header menu: Base.astro reads these with fallbacks to the default look.
+	set("--font-nav", sanitizeFontFamily(settings.fontNavCustom) ?? presetFont(settings.fontNav));
+	const navSize = num(settings.fontSizeNav);
+	if (navSize >= 12 && navSize <= 22) set("--font-size-nav", `${navSize}px`);
+	if (settings.navUppercase === true) {
+		set("--nav-text-transform", "uppercase");
+		set("--nav-letter-spacing", "0.06em");
+	}
+
 	for (const [field, token] of [
 		["fontWeightHeading", "--font-weight-heading"],
 		["fontWeightDisplay", "--font-weight-display"],
+		["fontWeightNav", "--font-weight-nav"],
 	] as const) {
 		const weight = str(settings[field]);
 		if (/^[1-9]00$/.test(weight)) set(token, weight);

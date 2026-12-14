@@ -19,3 +19,4 @@ export { default as Quote } from "./Quote.astro";
 export { default as Cards } from "./Cards.astro";
 export { default as Banner } from "./Banner.astro";
 export { default as Video } from "./Video.astro";
+export { default as GoogleMap } from "./Map.astro";

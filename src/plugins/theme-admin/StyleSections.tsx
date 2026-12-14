@@ -50,12 +50,12 @@ export function fontUrlError(value: string) {
 }
 
 /** The font stack a role resolves to: custom family, else preset, else the site default. */
-export function resolveFont(values: Values, role: "Body" | "Display" | "Heading"): string {
+export function resolveFont(values: Values, role: "Body" | "Display" | "Heading" | "Nav"): string {
 	const custom = String(values[`font${role}Custom`] ?? "").trim();
 	if (custom && !fontFamilyError(custom)) return custom;
 	const preset = FONT_PRESETS[String(values[`font${role}`] ?? "") as keyof typeof FONT_PRESETS];
 	if (preset) return preset.stack;
-	return role === "Display" ? DEFAULT_STACKS.display : role === "Heading" ? resolveFont(values, "Body") : DEFAULT_STACKS.body;
+	return role === "Display" ? DEFAULT_STACKS.display : role === "Body" ? DEFAULT_STACKS.body : resolveFont(values, "Body");
 }
 
 /** The preview radius for the selected preset. */
@@ -215,6 +215,78 @@ export function TypographySection({ values, set }: { values: Values; set: Setter
 					)}
 				</Field>
 			</div>
+		</section>
+	);
+}
+
+const NAV_SAMPLE = ["Головна", "Каталог", "Доставка", "Контакти"];
+
+export function NavFontSection({ values, set }: { values: Values; set: Setter }) {
+	const custom = String(values.fontNavCustom ?? "");
+	const size = Number(values.fontSizeNav) || 0;
+	const uppercase = values.navUppercase === true;
+	return (
+		<section className="tp-section">
+			<h2 className="tp-heading">Шрифт меню</h2>
+			<p className="tp-muted tp-section__intro">
+				Пункти меню в шапці та в мобільному меню. Порожні поля — як основний текст. Вебшрифт підключається посиланням у розділі «Шрифти».
+			</p>
+			<div
+				className="tp-nav-preview"
+				aria-hidden="true"
+				style={{
+					fontFamily: resolveFont(values, "Nav"),
+					fontSize: `${size || 14.5}px`,
+					fontWeight: Number(values.fontWeightNav) || undefined,
+					textTransform: uppercase ? "uppercase" : undefined,
+					letterSpacing: uppercase ? "0.06em" : undefined,
+				}}
+			>
+				{NAV_SAMPLE.map((item) => (
+					<span key={item}>{item}</span>
+				))}
+			</div>
+			<div className="tp-grid-2">
+				<Field label="Шрифт">
+					{(id) => (
+						<select id={id} className="tp-input" value={String(values.fontNav ?? "")} onChange={(event) => set("fontNav", event.target.value)}>
+							<option value="">Як основний текст</option>
+							{Object.entries(FONT_PRESETS).map(([key, preset]) => (
+								<option key={key} value={key}>
+									{preset.label}
+								</option>
+							))}
+						</select>
+					)}
+				</Field>
+				<Field label="Власний font-family" hint="Перекриває вибір ліворуч." error={fontFamilyError(custom)}>
+					{(id) => (
+						<input id={id} className="tp-input" value={custom} placeholder='"Montserrat", sans-serif' onChange={(event) => set("fontNavCustom", event.target.value)} />
+					)}
+				</Field>
+				<Field label="Насиченість">
+					{(id) => (
+						<select id={id} className="tp-input" value={String(values.fontWeightNav ?? "")} onChange={(event) => set("fontWeightNav", event.target.value)}>
+							{WEIGHTS.map((weight) => (
+								<option key={weight.value} value={weight.value}>
+									{weight.label}
+								</option>
+							))}
+						</select>
+					)}
+				</Field>
+				<Field label={`Розмір: ${size ? `${size}px` : "за замовчуванням (14.5px)"}`}>
+					{(id) => (
+						<div className="tp-range">
+							<input id={id} type="range" min={12} max={22} step={0.5} value={size || 14.5} onChange={(event) => set("fontSizeNav", Number(event.target.value))} />
+							<button type="button" className="tp-btn tp-btn--ghost tp-btn--small" disabled={!size} onClick={() => set("fontSizeNav", 0)}>
+								Скинути
+							</button>
+						</div>
+					)}
+				</Field>
+			</div>
+			<Switch label="Великі літери" hint="ПУНКТИ МЕНЮ ВЕЛИКИМИ ЛІТЕРАМИ з невеликою розрядкою." checked={uppercase} onChange={(value) => set("navUppercase", value)} />
 		</section>
 	);
 }

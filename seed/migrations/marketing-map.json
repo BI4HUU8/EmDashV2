@@ -1,0 +1,133 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"blockTypes": [
+		{
+			"slug": "marketing_map",
+			"label": "Карта Google",
+			"description": "Карта Google Maps за адресою, з карткою адреси, годин роботи й кнопкою маршруту",
+			"icon": "map-pin",
+			"category": "Marketing",
+			"currentVersion": 1,
+			"versions": [
+				{
+					"version": 1,
+					"fields": [
+						{
+							"slug": "headline",
+							"label": "Заголовок",
+							"type": "string"
+						},
+						{
+							"slug": "subheadline",
+							"label": "Друге речення (приглушене, після заголовка)",
+							"type": "text"
+						},
+						{
+							"slug": "eyebrow",
+							"label": "Підпис над заголовком",
+							"type": "string"
+						},
+						{
+							"slug": "address",
+							"label": "Адреса або координати (для карти, картки й маршруту)",
+							"type": "string",
+							"required": true
+						},
+						{
+							"slug": "details",
+							"label": "Деталі в картці: години роботи, телефон (кожен з нового рядка; порожньо — лише адреса)",
+							"type": "text"
+						},
+						{
+							"slug": "zoom",
+							"label": "Масштаб карти від 1 до 21 (15 — вулиці)",
+							"type": "number",
+							"defaultValue": 15,
+							"validation": {
+								"min": 1,
+								"max": 21
+							}
+						},
+						{
+							"slug": "embed_code",
+							"label": "Код вбудовування з Google Maps (Поділитися → Вбудувати карту), необов'язково: точніша мітка замість адреси",
+							"type": "text"
+						},
+						{
+							"slug": "link_label",
+							"label": "Текст посилання на Google Maps",
+							"type": "string",
+							"defaultValue": "Відкрити в Google Maps"
+						},
+						{
+							"slug": "anchor_id",
+							"label": "ID секції (малими літерами, для посилань /#map)",
+							"type": "string",
+							"validation": {
+								"pattern": "^(?:$|[a-z][a-z0-9_-]*)$"
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"collections": [
+		{
+			"slug": "pages",
+			"label": "Pages",
+			"labelSingular": "Page",
+			"urlPattern": "/{slug}",
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"seo"
+			],
+			"fields": [
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "blocks",
+					"validation": {
+						"allowedTypes": [
+							"marketing_hero",
+							"marketing_features",
+							"marketing_testimonials",
+							"marketing_pricing",
+							"marketing_faq",
+							"marketing_logos",
+							"marketing_split",
+							"marketing_stats",
+							"marketing_cta",
+							"marketing_contact",
+							"marketing_text",
+							"marketing_code",
+							"shop_products",
+							"shop_categories",
+							"shop_featured",
+							"shop_benefits",
+							"shop_promo",
+							"shop_product_detail",
+							"marketing_steps",
+							"marketing_team",
+							"marketing_gallery",
+							"marketing_bento",
+							"marketing_timeline",
+							"marketing_comparison",
+							"marketing_quote",
+							"marketing_cards",
+							"marketing_banner",
+							"marketing_video",
+							"shop_cart",
+							"site_footer",
+							"marketing_map"
+						],
+						"maxItems": 40
+					}
+				}
+			]
+		}
+	]
+}

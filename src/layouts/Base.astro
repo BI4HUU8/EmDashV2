@@ -7,6 +7,7 @@ import { EmDashBodyEnd, EmDashBodyStart, EmDashHead, Image } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import { resolvePublicSiteUrl, resolveSiteIdentity } from "../utils/site";
 import { getSiteTheme } from "../utils/theme";
+import { getSocialLinks, linkIcon } from "../utils/social";
 import "../styles/tokens.css";
 import "../styles/theme.css";
 import "../styles/layout-variants.css";
@@ -96,12 +97,18 @@ const footerText = (value: string | null | undefined, fallback: string) =>
 	value?.trim() || fallback;
 const footerTagline = footerSettings?.tagline?.trim() || siteTagline;
 
+// Admin → Налаштування → Соціальні посилання: icons under the Контакти
+// column (the footer_support menu), else under the logo.
+const socialLinks = getSocialLinks(settingsResult.data?.social);
+
 const footerColumns = [footerProductResult, footerCompanyResult, footerSupportResult]
-	.map((result) => ({
+	.map((result, index) => ({
 		heading: result.data?.label,
 		items: result.data?.items ?? [],
+		isContacts: index === 2,
 	}))
 	.filter((column) => column.items.length > 0);
+const socialInContacts = footerColumns.some((column) => column.isContacts);
 
 const pageCtx = createPublicPageContext({
 	Astro,
@@ -325,25 +332,51 @@ const wordmarkLength = [...siteTitle].length;
 							}
 						</a>
 						{footerTagline && <p class="footer__tagline">{footerTagline}</p>}
+						{!socialInContacts && socialLinks.length > 0 && (
+							<ul class="footer__social" aria-label="Соцмережі">
+								{socialLinks.map((link) => (
+									<li>
+										<a href={link.url} target="_blank" rel="noopener noreferrer me" aria-label={link.label} title={link.label}>
+											<Icon name={link.icon} aria-hidden="true" />
+										</a>
+									</li>
+								))}
+							</ul>
+						)}
 					</div>
 					{
 						footerColumns.map((column) => (
 							<div class="footer__column">
 								{column.heading && <h2 class="footer__heading">{column.heading}</h2>}
 								<ul class="footer__links">
-									{column.items.map((item) => (
-										<li>
-											<a
-												href={item.url}
-												target={item.target}
-												rel={item.target ? "noopener noreferrer" : undefined}
-												class="footer__link"
-											>
-												{item.label}
-											</a>
-										</li>
-									))}
+									{column.items.map((item) => {
+										const icon = linkIcon(item.url);
+										return (
+											<li>
+												<a
+													href={item.url}
+													target={item.target}
+													rel={item.target ? "noopener noreferrer" : undefined}
+													class:list={["footer__link", { "footer__link--icon": icon }]}
+												>
+													{icon && <Icon name={icon} aria-hidden="true" />}
+													{item.label}
+												</a>
+											</li>
+										);
+									})}
 								</ul>
+								{column.isContacts && socialLinks.length > 0 && (
+									<ul class="footer__social" aria-label="Соцмережі">
+										{socialLinks.map((link) => (
+											<li>
+												<a href={link.url} target="_blank" rel="noopener noreferrer me" aria-label={link.label} title={link.label}>
+													<Icon name={link.icon} aria-hidden="true" />
+												</a>
+											</li>
+										))}
+									</ul>
+								)}
 							</div>
 						))
 					}
@@ -1172,10 +1205,19 @@ const wordmarkLength = [...siteTitle].length;
 				object-fit: contain;
 			}
 
+			/* Menu font: Тема сайту › Шрифт меню sets these tokens. */
+			.nav__links,
+			.nav__panel {
+				font-family: var(--font-nav, inherit);
+				font-weight: var(--font-weight-nav, inherit);
+				text-transform: var(--nav-text-transform, none);
+				letter-spacing: var(--nav-letter-spacing, normal);
+			}
+
 			.nav__links {
 				display: flex;
 				gap: 28px;
-				font-size: 14.5px;
+				font-size: var(--font-size-nav, 14.5px);
 				color: var(--color-text-secondary);
 			}
 
@@ -1285,7 +1327,7 @@ const wordmarkLength = [...siteTitle].length;
 				min-height: 48px;
 				padding-inline: 18px;
 				border-radius: 18px;
-				font-size: 16px;
+				font-size: max(16px, var(--font-size-nav, 16px));
 				transition: background-color var(--transition-fast);
 			}
 
@@ -1343,12 +1385,14 @@ const wordmarkLength = [...siteTitle].length;
 			}
 
 			.footer__heading {
-				margin-bottom: 16px;
-				font-size: 13px;
-				font-weight: 500;
-				line-height: 1.4;
+				margin-bottom: 18px;
+				font-size: 18px;
+				font-weight: 600;
+				line-height: 1.3;
 				letter-spacing: normal;
-				color: var(--color-muted);
+				/* theme.css centres every h2; footer columns read left to right. */
+				text-align: start;
+				color: var(--color-text);
 			}
 
 			.footer__links {
@@ -1365,6 +1409,49 @@ const wordmarkLength = [...siteTitle].length;
 
 			.footer__link:hover {
 				color: var(--color-text);
+			}
+
+			.footer__link--icon {
+				display: inline-flex;
+				align-items: center;
+				gap: 8px;
+			}
+
+			.footer__link--icon svg {
+				flex: none;
+				width: 18px;
+				height: 18px;
+				color: var(--color-muted);
+			}
+
+			.footer__social {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 8px;
+				margin-top: 18px;
+			}
+
+			.footer__social a {
+				display: grid;
+				place-items: center;
+				width: 38px;
+				height: 38px;
+				border-radius: var(--radius-full);
+				background: var(--color-sunken);
+				color: var(--color-text-secondary);
+				transition:
+					background-color var(--transition-fast),
+					color var(--transition-fast);
+			}
+
+			.footer__social a:hover {
+				background: var(--color-brand);
+				color: var(--color-on-brand);
+			}
+
+			.footer__social svg {
+				width: 20px;
+				height: 20px;
 			}
 
 			.footer__legal {

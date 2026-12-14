@@ -222,6 +222,39 @@ export const themeSettingsSchema = {
 		default: "",
 	},
 
+	fontNav: {
+		type: "select",
+		label: "Шрифт меню (шапка)",
+		options: fontOptions,
+		default: "",
+	},
+	fontNavCustom: {
+		type: "string",
+		label: "Власний шрифт меню (font-family)",
+		description: 'Перекриває вибір вище. Наприклад: "Montserrat", sans-serif',
+		default: "",
+	},
+	fontSizeNav: {
+		type: "number",
+		label: "Розмір пунктів меню, px",
+		description: "Від 12 до 22. 0 — значення теми (14.5px).",
+		min: 0,
+		max: 22,
+		default: 0,
+	},
+	fontWeightNav: {
+		type: "select",
+		label: "Насиченість пунктів меню",
+		options: WEIGHT_OPTIONS,
+		default: "",
+	},
+	navUppercase: {
+		type: "boolean",
+		label: "Меню великими літерами",
+		description: "ПУНКТИ МЕНЮ ВЕЛИКИМИ ЛІТЕРАМИ з невеликою розрядкою.",
+		default: false,
+	},
+
 	radius: {
 		type: "select",
 		label: "Заокруглення кутів",

@@ -7,6 +7,7 @@ import { readColorDefaults } from "./css-defaults";
 import { presets } from "./presets";
 import {
 	CustomCssSection,
+	NavFontSection,
 	ShapeSection,
 	Switch,
 	TypographySection,
@@ -119,7 +120,7 @@ export function ThemePage() {
 	const dirty = saved !== null && KEYS.some((key) => draft[key] !== saved[key]);
 	const invalid =
 		fontUrlError(String(draft.fontStylesheetUrl ?? "")) ??
-		(["fontBodyCustom", "fontDisplayCustom", "fontHeadingCustom"] as const)
+		(["fontBodyCustom", "fontDisplayCustom", "fontHeadingCustom", "fontNavCustom"] as const)
 			.map((key) => fontFamilyError(String(draft[key] ?? "")))
 			.find(Boolean) ??
 		null;
@@ -387,6 +388,7 @@ export function ThemePage() {
 			</section>
 
 			<TypographySection values={draft} set={set} />
+			<NavFontSection values={draft} set={set} />
 			<ShapeSection values={draft} set={set} />
 			<CustomCssSection values={draft} set={set} />
 		</div>
