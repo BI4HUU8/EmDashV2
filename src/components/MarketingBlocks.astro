@@ -30,6 +30,7 @@ import ShopProducts from "./blocks/ShopProducts.astro";
 import ShopPromo from "./blocks/ShopPromo.astro";
 import ShopProductDetailBlock from "./blocks/ShopProductDetailBlock.astro";
 import ShopCartBlock from "./blocks/ShopCartBlock.astro";
+import SiteFooterBlock from "./blocks/SiteFooterBlock.astro";
 
 interface Props {
 	value?: PageContentBlock[] | null;
@@ -67,6 +68,7 @@ const marketingComponents = defineBlockComponents<PageContentBlock>({
 	shop_promo: ShopPromo,
 	shop_product_detail: ShopProductDetailBlock,
 	shop_cart: ShopCartBlock,
+	site_footer: SiteFooterBlock,
 });
 ---
 

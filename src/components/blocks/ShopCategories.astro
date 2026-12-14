@@ -19,7 +19,7 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 <section id={value.anchor_id || undefined} class="section shop-categories">
 	<div class="container">
 		<header class="section-header">
-			<h2 class="section-headline">{value.headline || "Shop by category"}</h2>
+			<h2 class="section-headline">{value.headline || "Категорії товарів"}</h2>
 			{value.subheadline && <p class="section-subheadline">{value.subheadline}</p>}
 		</header>
 		{categories.length > 0 ? (
@@ -37,7 +37,7 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 										sizes="400px"
 									/>
 								) : (
-									<span class="shop-category__placeholder" aria-hidden="true">Category</span>
+									<span class="shop-category__placeholder" aria-hidden="true">Категорія</span>
 								)}
 							</div>
 							<h3 class="shop-category__title">{category.data.title}</h3>
@@ -52,7 +52,7 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 			<p class="shop-categories__empty">
 				No categories are available yet.
 				{Astro.locals.user && (
-					<a href="/_emdash/admin/content/product_categories/new">Add a category in the admin.</a>
+					<a href="/_emdash/admin/content/product_categories/new">Додайте категорію в адмінці.</a>
 				)}
 			</p>
 		)}

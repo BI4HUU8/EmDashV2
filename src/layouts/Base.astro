@@ -1,6 +1,8 @@
 ---
 import { Icon } from "astro-iconset/components";
-import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
+import { getEmDashEntry, getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
+import type { PageContentBlock } from "../../emdash-env";
+import MarketingBlocks from "../components/MarketingBlocks.astro";
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead, Image } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import { resolvePublicSiteUrl, resolveSiteIdentity } from "../utils/site";
@@ -29,6 +31,7 @@ const [
 	footerCompanyResult,
 	footerSupportResult,
 	siteTheme,
+	footerPageResult,
 ] = await Promise.all([
 		getSiteSettingsWithCacheHint(),
 		getMenuWithCacheHint("primary"),
@@ -36,6 +39,8 @@ const [
 		getMenuWithCacheHint("footer_company"),
 		getMenuWithCacheHint("footer_support"),
 		getSiteTheme(),
+		// Pages → footer: its blocks and the "Підвал сайту" settings block.
+		getEmDashEntry("pages", "footer"),
 	]);
 
 if (Astro.cache?.enabled) {
@@ -48,9 +53,10 @@ if (Astro.cache?.enabled) {
 	]) {
 		Astro.cache.set(result.cacheHint);
 	}
+	if (footerPageResult.entry) Astro.cache.set(footerPageResult.cacheHint);
 }
 
-const { siteTitle, siteTagline, siteLogo, siteFavicon, titleSeparator } =
+const { siteTitle, siteTagline, siteLogo, titleSeparator } =
 	resolveSiteIdentity(settingsResult.data);
 const siteLogoImage = siteLogo?.url
 	? {
@@ -79,6 +85,17 @@ const navLinks = menuItems.filter((item) => !isButtonItem(item));
 const navButtons = menuItems.filter(isButtonItem);
 const panelButtons = navButtons.slice(1);
 
+const footerPage = footerPageResult.entry;
+const footerPageBlocks: PageContentBlock[] = footerPage?.data.content ?? [];
+const footerSettings = footerPageBlocks.find(
+	(block): block is Extract<PageContentBlock, { _type: "site_footer" }> =>
+		block._type === "site_footer",
+);
+const footerBlocks = footerPageBlocks.filter((block) => block._type !== "site_footer");
+const footerText = (value: string | null | undefined, fallback: string) =>
+	value?.trim() || fallback;
+const footerTagline = footerSettings?.tagline?.trim() || siteTagline;
+
 const footerColumns = [footerProductResult, footerCompanyResult, footerSupportResult]
 	.map((result) => ({
 		heading: result.data?.label,
@@ -106,11 +123,17 @@ const structuredDataJson = structuredData
 const isLoggedIn = !!Astro.locals.user;
 const hasMenuPanel = navLinks.length > 0 || panelButtons.length > 0 || isLoggedIn;
 const year = new Date().getFullYear();
+const copyright = footerText(footerSettings?.copyright, "© {year} {site}. Усі права захищено.")
+	.replaceAll("{year}", String(year))
+	.replaceAll("{site}", siteTitle);
+const showThemeSwitcher = footerSettings?.show_theme_switcher !== false;
+const showPoweredBy = footerSettings?.show_powered_by !== false;
+const showWordmark = footerSettings?.show_wordmark !== false;
 const wordmarkLength = [...siteTitle].length;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="uk">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -123,18 +146,18 @@ const wordmarkLength = [...siteTitle].length;
 				fetchpriority="high"
 			/>
 		)}
-		{siteFavicon?.url && siteFavicon.url !== siteLogo?.url && (
-			<link rel="preload" href={siteFavicon.url} as="image" />
-		)}
-		<link rel="alternate" type="text/plain" href="/llms.txt" title="AI search information" />
+		<link rel="alternate" type="text/plain" href="/llms.txt" title="Інформація для ШІ-пошуку" />
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
 		<meta property="og:locale" content="uk-UA" />
-		{siteLogoImage?.src && (
-			<>
-				<link rel="apple-touch-icon" href={siteLogoImage.src} />
-				<meta name="twitter:image" content={siteLogoImage.src} />
-			</>
+		{/* Icons converted from the favicon in Settings (src/utils/favicon.ts).
+		   After EmDashHead, so they win over its link to the original upload. */}
+		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="manifest" href="/site.webmanifest" />
+		{!image && siteLogoImage?.src && (
+			<meta name="twitter:image" content={new URL(siteLogoImage.src, siteUrl).href} />
 		)}
 		<meta
 			name="theme-color"
@@ -155,7 +178,7 @@ const wordmarkLength = [...siteTitle].length;
 				<link rel="stylesheet" href={siteTheme.fontStylesheetUrl} />
 			</>
 		)}
-		{/* Style settings from Admin → Plugins → Site theme (src/utils/theme.ts). */}
+		{/* Style settings from Admin → Тема сайту (src/utils/theme.ts). */}
 		{siteTheme.css && <style is:inline id="site-theme" set:html={siteTheme.css} />}
 		{structuredDataJson && (
 			<script type="application/ld+json" set:html={structuredDataJson} />
@@ -179,7 +202,7 @@ const wordmarkLength = [...siteTitle].length;
 			<style is:inline id="site-theme-custom" set:html={siteTheme.customCss} />
 		)}
 		<EmDashBodyStart page={pageCtx} />
-		<a href="#main" class="skip-link">Skip to content</a>
+		<a href="#main" class="skip-link">Перейти до вмісту</a>
 		<header class={`site-header header--${siteTheme.header}`}>
 			<div class="nav">
 				<a href="/" class="nav__logo">
@@ -201,7 +224,7 @@ const wordmarkLength = [...siteTitle].length;
 				</a>
 				{
 					navLinks.length > 0 && (
-						<nav class="nav__links" aria-label="Primary">
+						<nav class="nav__links" aria-label="Основне меню">
 							{navLinks.map((item) => (
 								<a
 									href={item.url}
@@ -215,10 +238,10 @@ const wordmarkLength = [...siteTitle].length;
 					)
 				}
 				<div class="nav__actions">
-					{isLoggedIn && <a href="/_emdash/admin" class="nav__admin">Admin</a>}
-					<a href="/cart" class="nav__cart" aria-label="Shopping cart">
+					{isLoggedIn && <a href="/_emdash/admin" class="nav__admin">Адмінка</a>}
+					<a href="/cart" class="nav__cart" aria-label="Кошик">
 						<Icon name="ph:shopping-cart" aria-hidden="true" />
-						<span>Cart</span>
+						<span>Кошик</span>
 						<span class="nav__cart-count" data-cart-count>0</span>
 					</a>
 					{navButtons.map((item) => (
@@ -238,7 +261,7 @@ const wordmarkLength = [...siteTitle].length;
 								class="nav__menu-btn"
 								aria-expanded="false"
 								aria-controls="mobile-menu"
-								aria-label="Menu"
+								aria-label="Меню"
 							>
 								<Icon name="ph:list" class="nav__menu-open" aria-hidden="true" />
 								<Icon name="ph:x" class="nav__menu-close" aria-hidden="true" />
@@ -248,7 +271,7 @@ const wordmarkLength = [...siteTitle].length;
 				</div>
 				{
 					hasMenuPanel && (
-						<nav id="mobile-menu" class="nav__panel" aria-label="Primary" hidden>
+						<nav id="mobile-menu" class="nav__panel" aria-label="Основне меню" hidden>
 							{[...navLinks, ...panelButtons].map((item) => (
 								<a
 									href={item.url}
@@ -260,7 +283,7 @@ const wordmarkLength = [...siteTitle].length;
 							))}
 							{isLoggedIn && (
 								<a href="/_emdash/admin" class="nav__panel-admin">
-									Admin
+									Адмінка
 								</a>
 							)}
 						</nav>
@@ -273,7 +296,15 @@ const wordmarkLength = [...siteTitle].length;
 			<slot />
 		</main>
 
-		<footer class={`site-footer footer--${siteTheme.footer}`}>
+		<footer
+			class={`site-footer footer--${siteTheme.footer}`}
+			id={footerSettings?.anchor_id?.trim() || undefined}
+		>
+			{footerBlocks.length > 0 && (
+				<div class="footer__blocks" {...footerPage?.edit.content}>
+					<MarketingBlocks value={footerBlocks} />
+				</div>
+			)}
 			<div class="container">
 				<div class="footer__grid">
 					<div class="footer__brand">
@@ -293,7 +324,7 @@ const wordmarkLength = [...siteTitle].length;
 								)
 							}
 						</a>
-						{siteTagline && <p class="footer__tagline">{siteTagline}</p>}
+						{footerTagline && <p class="footer__tagline">{footerTagline}</p>}
 					</div>
 					{
 						footerColumns.map((column) => (
@@ -318,42 +349,48 @@ const wordmarkLength = [...siteTitle].length;
 					}
 				</div>
 				<div class="footer__legal">
-					<p>&copy; {year} {siteTitle}. All rights reserved.</p>
-					<div class="theme-switcher" role="group" aria-label="Theme">
+					<p>{copyright}</p>
+					{showThemeSwitcher && (
+					<div class="theme-switcher" role="group" aria-label="Тема оформлення">
 						<button
 							type="button"
 							class="theme-btn"
 							data-theme="light"
 							aria-pressed="false"
-							aria-label="Light mode">Light</button
+							aria-label="Світла тема">{footerText(footerSettings?.light_label, "Світла")}</button
 						>
 						<button
 							type="button"
 							class="theme-btn"
 							data-theme="dark"
 							aria-pressed="false"
-							aria-label="Dark mode">Dark</button
+							aria-label="Темна тема">{footerText(footerSettings?.dark_label, "Темна")}</button
 						>
 						<button
 							type="button"
 							class="theme-btn"
 							data-theme="system"
 							aria-pressed="false"
-							aria-label="System theme">System</button
+							aria-label="Як у системі">{footerText(footerSettings?.system_label, "Авто")}</button
 						>
 					</div>
-					<p class="footer__powered">
-						Powered by <a href="https://emdashcms.com">EmDash</a>
-					</p>
+					)}
+					{showPoweredBy && (
+						<p class="footer__powered">
+							Працює на <a href="https://emdashcms.com">EmDash</a>
+						</p>
+					)}
 				</div>
 			</div>
-			<div
-				class="footer__wordmark"
-				aria-hidden="true"
-				style={`--wordmark-length: ${wordmarkLength}`}
-			>
-				{siteTitle}
-			</div>
+			{showWordmark && (
+				<div
+					class="footer__wordmark"
+					aria-hidden="true"
+					style={`--wordmark-length: ${wordmarkLength}`}
+				>
+					{siteTitle}
+				</div>
+			)}
 		</footer>
 
 		<EmDashBodyEnd page={pageCtx} />
@@ -367,7 +404,7 @@ const wordmarkLength = [...siteTitle].length;
 				const count = readShopCart().reduce((total, item) => total + item.quantity, 0);
 				cartCounts.forEach((element) => {
 					element.textContent = String(count);
-					element.setAttribute("aria-label", `${count} items in cart`);
+					element.setAttribute("aria-label", `Товарів у кошику: ${count}`);
 				});
 			};
 
@@ -389,7 +426,7 @@ const wordmarkLength = [...siteTitle].length;
 
 				addShopCartLine({ productSlug, productId, crmId, currency, title, priceMinor });
 				const label = button.textContent;
-				button.textContent = "Added";
+				button.textContent = "Додано ✓";
 				window.setTimeout(() => {
 					if (button.isConnected && label) button.textContent = label;
 				}, 1200);
@@ -1263,6 +1300,16 @@ const wordmarkLength = [...siteTitle].length;
 			.site-footer {
 				overflow: hidden;
 				padding-top: calc(var(--section-space) / 2);
+			}
+
+			/* Blocks from Pages → footer, above the footer columns. */
+			.footer__blocks {
+				margin-bottom: calc(var(--section-space) / 2);
+			}
+
+			/* Without the giant wordmark, the legal row needs its own bottom space. */
+			.site-footer > .container:last-child {
+				padding-bottom: 40px;
 			}
 
 			.footer__grid {

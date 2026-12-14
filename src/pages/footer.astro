@@ -1,0 +1,24 @@
+---
+// Preview for Pages → footer. The footer page is not a public page: its
+// blocks and "Підвал сайту" settings render in the footer of every page.
+// This route lets the admin's preview links show that footer.
+import { getEmDashEntry } from "emdash";
+import Base from "../layouts/Base.astro";
+
+const { entry } = await getEmDashEntry("pages", "footer");
+---
+
+<Base title="Підвал сайту" pageTitle="Підвал сайту" robots="noindex, nofollow">
+	<section class="container section">
+		<p class="eyebrow">Попередній перегляд</p>
+		<h1 class="section-headline">Підвал сайту</h1>
+		<p class="lead">
+			Так підвал виглядає на всіх сторінках. Редагуйте його в адмінці: Сторінки → Footer.
+		</p>
+		{Astro.locals.user && entry && (
+			<div class="actions">
+				<a class="btn" href={`/_emdash/admin/content/pages/${entry.data.id}`}>Редагувати підвал</a>
+			</div>
+		)}
+	</section>
+</Base>

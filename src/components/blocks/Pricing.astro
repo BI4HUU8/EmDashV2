@@ -14,9 +14,9 @@ const PlanHeading = headline ? "h3" : "h2";
 
 const plans = rawPlans.map((plan) => ({
 	...plan,
-	// Plans stored before the badge field existed have no badge value and keep their "Most popular" badge; an emptied field hides it.
+	// Plans stored before the badge field existed have no badge value and keep their "Найпопулярніший" badge; an emptied field hides it.
 	badge:
-		plan.badge == null ? (plan.highlighted ? "Most popular" : undefined) : plan.badge.trim() || undefined,
+		plan.badge == null ? (plan.highlighted ? "Найпопулярніший" : undefined) : plan.badge.trim() || undefined,
 	description: toParagraphs(plan.description),
 	features: (plan.features ?? "")
 		.split("\n")

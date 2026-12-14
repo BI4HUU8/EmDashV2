@@ -1,5 +1,5 @@
-// Settings for the "site-theme" plugin: the admin form at
-// Admin → Plugins → Site theme → Settings is generated from this schema.
+// Settings for the "site-theme" plugin, edited at Admin → Тема сайту
+// (src/plugins/theme-admin/). The schema validates what that page saves.
 // Every field is optional: an empty value keeps the default from
 // src/styles/tokens.css and src/styles/theme.css.
 //

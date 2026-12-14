@@ -400,7 +400,24 @@ export interface PageContentShopCartV1Block {
 
 export type PageContentShopCartBlock = PageContentShopCartV1Block;
 
-export type PageContentBlock = PageContentMarketingHeroBlock | PageContentMarketingFeaturesBlock | PageContentMarketingTestimonialsBlock | PageContentMarketingPricingBlock | PageContentMarketingFaqBlock | PageContentMarketingLogosBlock | PageContentMarketingSplitBlock | PageContentMarketingStatsBlock | PageContentMarketingCtaBlock | PageContentMarketingContactBlock | PageContentMarketingTextBlock | PageContentMarketingCodeBlock | PageContentShopProductsBlock | PageContentShopCategoriesBlock | PageContentShopFeaturedBlock | PageContentShopBenefitsBlock | PageContentShopPromoBlock | PageContentShopProductDetailBlock | PageContentMarketingStepsBlock | PageContentMarketingTeamBlock | PageContentMarketingGalleryBlock | PageContentMarketingBentoBlock | PageContentMarketingTimelineBlock | PageContentMarketingComparisonBlock | PageContentMarketingQuoteBlock | PageContentMarketingCardsBlock | PageContentMarketingBannerBlock | PageContentMarketingVideoBlock | PageContentShopCartBlock;
+export interface PageContentSiteFooterV1Block {
+  _type: "site_footer";
+  _version: 1;
+  _key: string;
+  "tagline"?: string | null;
+  "copyright"?: string | null;
+  "show_theme_switcher"?: boolean | null;
+  "light_label"?: string | null;
+  "dark_label"?: string | null;
+  "system_label"?: string | null;
+  "show_powered_by"?: boolean | null;
+  "show_wordmark"?: boolean | null;
+  "anchor_id"?: string | null;
+}
+
+export type PageContentSiteFooterBlock = PageContentSiteFooterV1Block;
+
+export type PageContentBlock = PageContentMarketingHeroBlock | PageContentMarketingFeaturesBlock | PageContentMarketingTestimonialsBlock | PageContentMarketingPricingBlock | PageContentMarketingFaqBlock | PageContentMarketingLogosBlock | PageContentMarketingSplitBlock | PageContentMarketingStatsBlock | PageContentMarketingCtaBlock | PageContentMarketingContactBlock | PageContentMarketingTextBlock | PageContentMarketingCodeBlock | PageContentShopProductsBlock | PageContentShopCategoriesBlock | PageContentShopFeaturedBlock | PageContentShopBenefitsBlock | PageContentShopPromoBlock | PageContentShopProductDetailBlock | PageContentMarketingStepsBlock | PageContentMarketingTeamBlock | PageContentMarketingGalleryBlock | PageContentMarketingBentoBlock | PageContentMarketingTimelineBlock | PageContentMarketingComparisonBlock | PageContentMarketingQuoteBlock | PageContentMarketingCardsBlock | PageContentMarketingBannerBlock | PageContentMarketingVideoBlock | PageContentShopCartBlock | PageContentSiteFooterBlock;
 
 export interface Page {
   id: string;

@@ -26,16 +26,16 @@ const currency = normalizeCurrency(product?.data.currency);
 						{product.data.image ? (
 							<Image image={product.data.image} alt={product.data.image.alt || product.data.title} sizes="(max-width: 800px) 100vw, 50vw" />
 						) : (
-							<span class="shop-featured__placeholder" aria-hidden="true">Product image</span>
+							<span class="shop-featured__placeholder" aria-hidden="true">Фото товару</span>
 						)}
 					</a>
 					<div class="shop-featured__copy">
-						<p class="eyebrow">Featured product</p>
+						<p class="eyebrow">Рекомендований товар</p>
 						<h3 class="display shop-featured__title">{product.data.title}</h3>
 						{product.data.description && <p class="shop-featured__description">{product.data.description}</p>}
 						<p class="shop-featured__price">{formatPrice(product.data.price_uah, currency)}</p>
 						<div class="shop-featured__actions">
-							<a class="btn" href={`/shop/${product.id}`}>{value.button_label || "View product"}</a>
+							<a class="btn" href={`/shop/${product.id}`}>{value.button_label || "Переглянути товар"}</a>
 							{available && priceMinor !== null && (
 								<button
 									class="btn btn-light"
@@ -48,7 +48,7 @@ const currency = normalizeCurrency(product?.data.currency);
 									data-product-title={product.data.title}
 									data-product-price-minor={priceMinor}
 								>
-									Add to cart
+									Додати в кошик
 								</button>
 							)}
 						</div>

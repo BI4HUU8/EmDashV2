@@ -254,7 +254,7 @@ const orderApiUrl =
 				const lineTotal = document.createElement("strong");
 				lineTotal.className = "shop-cart__line-total";
 				lineTotal.textContent = formatMinorUnits(item.priceMinor * item.quantity, currency);
-				const remove = makeButton(labels.removeLabel || "Remove", "remove", item.productSlug);
+				const remove = makeButton(labels.removeLabel || "Видалити", "remove", item.productSlug);
 				remove.className = "shop-cart__remove";
 				row.append(description, quantity, lineTotal, remove);
 				linesElement.append(row);

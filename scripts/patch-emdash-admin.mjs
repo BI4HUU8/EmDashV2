@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -47,11 +47,31 @@ if (stylesheet !== patchedStylesheet) {
 	writeFileSync(stylesheetPath, patchedStylesheet);
 }
 
+// Each catalog ships twice: dist/locales/<locale>/messages.mjs and a bundled
+// copy in dist/messages-<hash>.js (marked with a //#region comment), which is
+// the one the admin actually loads. Patch both.
+const distDirectory = resolve(adminDirectory, "dist");
+const bundledCatalogs = new Map();
+for (const file of readdirSync(distDirectory)) {
+	if (!/^messages-.*\.js$/.test(file)) continue;
+	const head = readFileSync(resolve(distDirectory, file), "utf8").slice(0, 120);
+	const locale = head.match(/^\/\/#region src\/locales\/([\w-]+)\/messages\.mjs/)?.[1];
+	if (locale) bundledCatalogs.set(locale, resolve(distDirectory, file));
+}
+
 for (const locale of ["en", "uk"]) {
-	const messagesPath = resolve(
-		adminDirectory,
-		`dist/locales/${locale}/messages.mjs`,
-	);
+	if (!bundledCatalogs.has(locale)) {
+		throw new Error(`Could not find the bundled ${locale} EmDash message catalog.`);
+	}
+	for (const messagesPath of [
+		resolve(adminDirectory, `dist/locales/${locale}/messages.mjs`),
+		bundledCatalogs.get(locale),
+	]) {
+		patchCatalog(locale, messagesPath);
+	}
+}
+
+function patchCatalog(locale, messagesPath) {
 	const source = readFileSync(messagesPath, "utf8");
 	const argumentStart = source.indexOf("JSON.parse(") + "JSON.parse(".length;
 	const argumentEnd = source.lastIndexOf(");");
@@ -64,6 +84,16 @@ for (const locale of ["en", "uk"]) {
 		source.slice(argumentStart, argumentEnd),
 	);
 	const messages = JSON.parse(serializedMessages);
+	const before = JSON.stringify(messages);
+	if (locale === "uk") {
+		// Strings EmDash ships untranslated in Ukrainian (scripts/admin-uk-messages.json).
+		const ukMessages = JSON.parse(
+			readFileSync(resolve(root, "scripts/admin-uk-messages.json"), "utf8"),
+		);
+		for (const [id, message] of Object.entries(ukMessages)) {
+			if (id in messages) messages[id] = message;
+		}
+	}
 	const menuLabel = messages.NXjnVQ;
 
 	if (
@@ -74,8 +104,8 @@ for (const locale of ["en", "uk"]) {
 		throw new Error(`Unexpected ${locale} EmDash menu label; review the patch.`);
 	}
 
-	if (menuLabel[0] !== "Меню & Футер") {
-		messages.NXjnVQ = ["Меню & Футер"];
+	messages.NXjnVQ = ["Меню & Футер"];
+	if (JSON.stringify(messages) !== before) {
 		const patchedMessages = JSON.stringify(JSON.stringify(messages));
 		writeFileSync(
 			messagesPath,
@@ -83,3 +113,30 @@ for (const locale of ["en", "uk"]) {
 		);
 	}
 }
+
+// "Тема сайту" is the site-theme plugin's admin page. The plugin is part of
+// the site, not an optional add-on, so it is hidden from Plugins and its page
+// sits with Menus in the sidebar instead of under the Plugins heading.
+const HIDDEN_PLUGINS = ["site-theme"];
+const appPath = resolve(adminDirectory, "dist/App-6p4snG9E.js");
+let app = readFileSync(appPath, "utf8");
+const appPatches = [
+	[
+		"(joinsContentFolder(group, contentGroups) ? contentItems : pluginItems).push(item);",
+		`(${JSON.stringify(HIDDEN_PLUGINS)}.includes(pluginId) ? manageItems : joinsContentFolder(group, contentGroups) ? contentItems : pluginItems).push(item);`,
+	],
+	[
+		"const { data: plugins, isLoading, error } = useQuery({\n\t\tqueryKey: [\"plugins\"],\n\t\tqueryFn: fetchPlugins\n\t});",
+		`const { data: allPlugins, isLoading, error } = useQuery({\n\t\tqueryKey: ["plugins"],\n\t\tqueryFn: fetchPlugins\n\t});\n\tconst plugins = allPlugins?.filter((plugin) => !${JSON.stringify(HIDDEN_PLUGINS)}.includes(plugin.id));`,
+	],
+];
+for (const [original, patched] of appPatches) {
+	if (app.includes(patched)) continue;
+	const count = app.split(original).length - 1;
+	if (count !== 1) {
+		throw new Error(`Admin bundle patch anchor found ${count} times; review scripts/patch-emdash-admin.mjs.`);
+	}
+	app = app.replace(original, patched);
+}
+writeFileSync(appPath, app);
+

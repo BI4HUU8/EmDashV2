@@ -5,7 +5,7 @@
   Base.astro and changes only the look, through a class on the element:
   .header--{glass|solid|centered|minimal|night} on .site-header and
   .footer--{columns|simple|night} on .site-footer. Pick one in
-  Admin → Plugins → Site theme → Settings.
+  Admin → Тема сайту.
 
   Selectors start with the element class plus the variant class, so they
   outrank Base.astro's scoped rules whatever order the stylesheets load in.

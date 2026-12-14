@@ -22,9 +22,9 @@ const {
 	product,
 	backLabel = "← Home",
 	backUrl = "/",
-	buttonLabel = "Add to cart",
+	buttonLabel = "Додати в кошик",
 	paymentNote = "Online payment and email notifications are not configured. Order requests are saved in the admin for manual follow-up.",
-	unavailableLabel = "Currently unavailable",
+	unavailableLabel = "Немає в наявності",
 	showGallery = true,
 	showDescription = true,
 	anchorId,
@@ -63,10 +63,11 @@ const media = [
 								<figure class="product-gallery__slide" data-gallery-slide={index}>
 									<Image
 										image={item.image}
-										alt={item.alt}
+										alt={index > 0 && item.alt === title ? `${title} — фото ${index + 1}` : item.alt}
 										width={1000}
 										height={1000}
 										sizes="(max-width: 800px) 100vw, 55vw"
+										priority={index === 0}
 									/>
 								</figure>
 							))}
@@ -77,7 +78,7 @@ const media = [
 									class="product-gallery__arrow product-gallery__arrow--prev"
 									type="button"
 									data-gallery-prev
-									aria-label="Previous photo"
+									aria-label="Попереднє фото"
 								>
 									←
 								</button>
@@ -85,18 +86,18 @@ const media = [
 									class="product-gallery__arrow product-gallery__arrow--next"
 									type="button"
 									data-gallery-next
-									aria-label="Next photo"
+									aria-label="Наступне фото"
 								>
 									→
 								</button>
-								<div class="product-gallery__thumbs" aria-label="Choose a product photo">
+								<div class="product-gallery__thumbs" aria-label="Оберіть фото товару">
 									{media.map((item, index) => (
 										<button
 											class="product-gallery__thumb"
 											class:list={{ "product-gallery__thumb--active": index === 0 }}
 											type="button"
 											data-gallery-thumb={index}
-											aria-label={`Photo ${index + 1}`}
+											aria-label={`Фото ${index + 1}`}
 											aria-current={index === 0 ? "true" : undefined}
 										>
 											<Image image={item.image} alt="" sizes="72px" />
@@ -107,12 +108,12 @@ const media = [
 						)}
 					</div>
 				) : (
-					<span class="product-detail__placeholder" aria-hidden="true">Product image</span>
+					<span class="product-detail__placeholder" aria-hidden="true">Фото товару</span>
 				)}
 			</div>
 			)}
 			<div class="product-detail__copy">
-				{sku && <p class="eyebrow">SKU {sku}</p>}
+				{sku && <p class="eyebrow">Артикул {sku}</p>}
 				<h1 class="display product-detail__title">{title}</h1>
 				<div class="product-detail__prices">
 					<p class="product-detail__price">{formatPrice(price_uah, currency)}</p>
@@ -134,20 +135,20 @@ const media = [
 						data-product-title={title}
 						data-product-price-minor={priceMinor}
 					>
-						{buttonLabel || "Add to cart"}
+						{buttonLabel || "Додати в кошик"}
 					</button>
 				) : (
-					<p class="product-detail__unavailable">{unavailableLabel || "Currently unavailable"}</p>
+					<p class="product-detail__unavailable">{unavailableLabel || "Немає в наявності"}</p>
 				)}
 				{paymentNote && <p class="product-detail__payment-note">{paymentNote}</p>}
 				{Astro.locals.user && (
 					<>
 						<a class="product-detail__edit" href={`/_emdash/admin/content/products/${product.data.id}`}>
-							Edit product
+							Редагувати товар
 						</a>
 						{templateId && (
 							<a class="product-detail__edit" href={`/_emdash/admin/content/pages/${templateId}`}>
-								Edit product template
+								Редагувати шаблон товару
 							</a>
 						)}
 					</>

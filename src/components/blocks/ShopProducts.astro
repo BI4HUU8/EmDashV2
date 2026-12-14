@@ -39,7 +39,7 @@ if (Astro.cache?.enabled && cacheHint) Astro.cache.set(cacheHint);
 <section id={value.anchor_id || undefined} class="section shop-products">
 	<div class="container">
 		<header class="section-header">
-			<h2 class="section-headline">{value.headline || "Shop products"}</h2>
+			<h2 class="section-headline">{value.headline || "Товари"}</h2>
 			{value.subheadline && <p class="section-subheadline">{value.subheadline}</p>}
 		</header>
 		{products.length > 0 ? (
@@ -48,7 +48,7 @@ if (Astro.cache?.enabled && cacheHint) Astro.cache.set(cacheHint);
 			<p class="shop-products__empty">
 				No products are available yet.
 				{Astro.locals.user && (
-					<a href="/_emdash/admin/content/products/new">Add a product in the admin.</a>
+					<a href="/_emdash/admin/content/products/new">Додайте товар в адмінці.</a>
 				)}
 			</p>
 		)}

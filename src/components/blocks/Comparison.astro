@@ -41,12 +41,12 @@ function cell(raw: string): { kind: "yes" | "no" | "text"; text: string } {
 						{[cell(row.left), cell(row.right)].map((c, index) => (
 							<td class:list={["comparison__cell", index === 0 && "comparison__cell--featured"]}>
 								{c.kind === "yes" && (
-									<span class="tick" role="img" aria-label="Yes">
+									<span class="tick" role="img" aria-label="Так">
 										<Icon name="ph:check" aria-hidden="true" />
 									</span>
 								)}
 								{c.kind === "no" && (
-									<span class="tick comparison__no" role="img" aria-label="No">
+									<span class="tick comparison__no" role="img" aria-label="Ні">
 										<Icon name="ph:minus" aria-hidden="true" />
 									</span>
 								)}

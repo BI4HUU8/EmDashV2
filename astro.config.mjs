@@ -13,7 +13,12 @@ const themeAdminEntrypoint = fileURLToPath(
 	new URL("./src/plugins/theme-admin/index.tsx", import.meta.url),
 );
 
+// Public domain of the exported site, e.g. SITE_URL=https://example.com npm run export.
+// Canonical links, og:url, JSON-LD and the sitemap are built from it.
+const siteUrl = process.env.SITE_URL?.replace(/\/+$/, "") || undefined;
+
 export default defineConfig({
+	site: siteUrl,
 	output: "static",
 	adapter: node({
 		mode: "standalone",
@@ -103,8 +108,8 @@ export default defineConfig({
 					settingsSchema: {
 						orderApiUrl: {
 							type: "url",
-							label: "Order API URL",
-							description: "The full URL that receives checkout requests.",
+							label: "Адреса API замовлень",
+							description: "Повна URL-адреса, на яку надсилаються замовлення з кошика.",
 							default: "https://crm-public.be4huu.workers.dev/api/public/order",
 						},
 					},
@@ -113,7 +118,8 @@ export default defineConfig({
 					id: "site-theme",
 					version: "1.0.0",
 					entrypoint: themePluginEntrypoint,
-					// Native, so the plugin can ship its React admin page.
+					// Native, so the plugin can ship its React admin page (Тема сайту).
+					// The admin patch hides it from Plugins: see scripts/patch-emdash-admin.mjs.
 					format: "native",
 					adminEntry: themeAdminEntrypoint,
 					adminPages: [{ path: "/", label: "Тема сайту", icon: "palette" }],

@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 	if (error) throw error;
 
 	return entries
-		.filter((entry) => entry.id !== "home" && entry.id !== "product-template" && entry.id !== "cart")
+		.filter((entry) => !["home", "product-template", "cart", "footer"].includes(entry.id))
 		.map((entry) => ({ params: { slug: entry.id } }));
 }
 

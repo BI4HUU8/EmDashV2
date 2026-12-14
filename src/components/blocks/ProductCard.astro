@@ -26,7 +26,7 @@ const available = isEnabled(in_stock);
 				sizes="440px"
 			/>
 		) : (
-			<span class="product-card__placeholder" aria-hidden="true">Product image</span>
+			<span class="product-card__placeholder" aria-hidden="true">Фото товару</span>
 		)}
 	</a>
 	<div class="product-card__details">
@@ -49,10 +49,10 @@ const available = isEnabled(in_stock);
 				data-product-title={title}
 				data-product-price-minor={priceMinor}
 			>
-				Add to cart
+				Додати в кошик
 			</button>
 		) : (
-			<p class="product-card__unavailable">Out of stock</p>
+			<p class="product-card__unavailable">Немає в наявності</p>
 		)}
 	</div>
 </article>

@@ -1,10 +1,21 @@
 /** @jsxImportSource react */
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
-import { FOOTER_VARIANTS, HEADER_VARIANTS, THEME_COLOR_TOKENS } from "../theme-settings.mjs";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { FOOTER_VARIANTS, HEADER_VARIANTS, THEME_COLOR_TOKENS, themeSettingsSchema } from "../theme-settings.mjs";
 import { ColorPicker } from "./ColorPicker";
 import { contrast, cssToHex } from "./colors";
 import { readColorDefaults } from "./css-defaults";
 import { presets } from "./presets";
+import {
+	CustomCssSection,
+	ShapeSection,
+	Switch,
+	TypographySection,
+	fontFamilyError,
+	fontUrlError,
+	resolveFont,
+	resolveRadius,
+	type Values,
+} from "./StyleSections";
 import "./theme-page.css";
 
 const API = "/_emdash/api/admin/plugins/site-theme/settings";
@@ -29,28 +40,41 @@ async function api(method: "GET" | "PUT", body?: unknown) {
 	return json.data as { values: Record<string, unknown> };
 }
 
+/** Every setting the page edits, with the schema default. */
+const DEFAULTS: Values = Object.fromEntries(
+	Object.entries(themeSettingsSchema).map(([key, field]) => [key, (field as { default?: string | number | boolean }).default ?? ""]),
+);
+const KEYS = Object.keys(DEFAULTS);
+
+/** Saved values, coerced to the type each field stores. */
+function normalize(values: Record<string, unknown>): Values {
+	const result: Values = {};
+	for (const key of KEYS) {
+		const fallback = DEFAULTS[key];
+		const value = values[key];
+		result[key] = typeof value === typeof fallback ? (value as string | number | boolean) : fallback;
+	}
+	// Select fields reject an empty string, so start from the real defaults.
+	result.headerStyle ||= "glass";
+	result.footerStyle ||= "columns";
+	return result;
+}
+
 const pairKey = (key: string) => (key.endsWith("Light") ? key.replace(/Light$/, "Dark") : key.replace(/Dark$/, "Light"));
 
 export function ThemePage() {
 	const defaults = useMemo(() => readColorDefaults(), []);
 	const allPresets = useMemo(() => presets(), []);
-	const [saved, setSaved] = useState<Record<string, string> | null>(null);
-	const [draft, setDraft] = useState<Record<string, string>>({});
-	const [enabled, setEnabled] = useState(true);
+	const [saved, setSaved] = useState<Values | null>(null);
+	const [draft, setDraft] = useState<Values>({});
+	const importInput = useRef<HTMLInputElement>(null);
 	const [open, setOpen] = useState<string | null>(null);
 	const [status, setStatus] = useState<{ kind: "ok" | "error" | "busy"; text: string } | null>(null);
 
 	useEffect(() => {
 		api("GET")
 			.then(({ values }) => {
-				const initial: Record<string, string> = {};
-				for (const key of [...COLOR_KEYS, "headerStyle", "footerStyle"]) {
-					initial[key] = typeof values[key] === "string" ? (values[key] as string) : "";
-				}
-				// Select fields reject an empty string, so start from the real defaults.
-				initial.headerStyle ||= "glass";
-				initial.footerStyle ||= "columns";
-				setEnabled(values.enabled !== false);
+				const initial = normalize(values);
 				setSaved(initial);
 				setDraft(initial);
 			})
@@ -59,7 +83,7 @@ export function ThemePage() {
 
 	/** The colour each swatch shows: the saved value, else the site's current one. */
 	const effective = useCallback(
-		(key: string) => (draft[key] ? (cssToHex(draft[key]) ?? defaults.values[key]) : defaults.values[key]),
+		(key: string) => (draft[key] ? (cssToHex(String(draft[key])) ?? defaults.values[key]) : defaults.values[key]),
 		[draft, defaults],
 	);
 
@@ -68,7 +92,7 @@ export function ThemePage() {
 			const next = { ...current, [key]: hex };
 			const pair = pairKey(key);
 			const isDefault = (k: string, value: string) => !value || value.toLowerCase() === defaults.values[k];
-			if (isDefault(key, hex) && isDefault(pair, next[pair] ?? "")) {
+			if (isDefault(key, hex) && isDefault(pair, String(next[pair] ?? ""))) {
 				// Both sides match the site again: store nothing, follow theme.css.
 				next[key] = "";
 				next[pair] = "";
@@ -90,9 +114,58 @@ export function ThemePage() {
 			return next;
 		});
 
-	const dirty = saved !== null && Object.keys(draft).some((key) => draft[key] !== saved[key]);
+	const set = (key: string, value: string | number | boolean) => setDraft((current) => ({ ...current, [key]: value }));
+
+	const dirty = saved !== null && KEYS.some((key) => draft[key] !== saved[key]);
+	const invalid =
+		fontUrlError(String(draft.fontStylesheetUrl ?? "")) ??
+		(["fontBodyCustom", "fontDisplayCustom", "fontHeadingCustom"] as const)
+			.map((key) => fontFamilyError(String(draft[key] ?? "")))
+			.find(Boolean) ??
+		null;
+
+	// Leaving with unsaved changes asks first.
+	useEffect(() => {
+		if (!dirty) return;
+		const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+		window.addEventListener("beforeunload", warn);
+		return () => window.removeEventListener("beforeunload", warn);
+	}, [dirty]);
+
+	const exportTheme = () => {
+		const changed = Object.fromEntries(KEYS.filter((key) => draft[key] !== DEFAULTS[key]).map((key) => [key, draft[key]]));
+		const blob = new Blob([JSON.stringify({ type: "site-theme", version: 1, values: changed }, null, "\t")], { type: "application/json" });
+		const link = document.createElement("a");
+		link.href = URL.createObjectURL(blob);
+		link.download = `tema-saitu-${new Date().toISOString().slice(0, 10)}.json`;
+		link.click();
+		URL.revokeObjectURL(link.href);
+	};
+
+	const importTheme = async (file: File | undefined) => {
+		if (!file) return;
+		try {
+			const json = JSON.parse(await file.text());
+			const values = json?.type === "site-theme" && json.values && typeof json.values === "object" ? json.values : null;
+			if (!values) throw new Error("це не файл теми");
+			setDraft(normalize({ ...DEFAULTS, ...values }));
+			setStatus({ kind: "ok", text: "Тему імпортовано. Перевірте й натисніть «Зберегти»." });
+		} catch (error) {
+			setStatus({ kind: "error", text: `Не вдалося імпортувати: ${(error as Error).message}` });
+		}
+	};
+
+	const resetAll = () => {
+		if (window.confirm("Повернути всі налаштування теми до стандартних? Зміни застосуються після «Зберегти».")) {
+			setDraft(normalize(DEFAULTS));
+		}
+	};
 
 	const save = async () => {
+		if (invalid) {
+			setStatus({ kind: "error", text: `Виправте помилку: ${invalid}` });
+			return;
+		}
 		setStatus({ kind: "busy", text: "Зберігаю…" });
 		try {
 			await api("PUT", { values: draft });
@@ -104,6 +177,7 @@ export function ThemePage() {
 	};
 
 	const siteColors = useMemo(() => COLOR_KEYS.map(effective), [effective]);
+	const enabled = draft.enabled !== false;
 	const activePreset = allPresets.find((preset) =>
 		COLOR_KEYS.every((key) => (preset.values[key] ?? "") === (draft[key] ?? "")),
 	)?.id;
@@ -122,10 +196,34 @@ export function ThemePage() {
 			<header className="tp-bar">
 				<div>
 					<h1 className="tp-title">Тема сайту</h1>
-					<p className="tp-muted">Кольори, шапка й підвал. Стартові значення взято з поточних стилів сайту.</p>
+					<p className="tp-muted">Кольори, шрифти, форма, шапка й підвал. Стартові значення взято з поточних стилів сайту.</p>
 				</div>
 				<div className="tp-bar__actions">
 					{status && <span className={`tp-status tp-status--${status.kind}`} role="status">{status.text}</span>}
+					<details className="tp-menu">
+						<summary className="tp-btn tp-btn--ghost">Ще</summary>
+						<div className="tp-menu__list">
+							<button type="button" onClick={exportTheme}>
+								Експортувати тему (JSON)
+							</button>
+							<button type="button" onClick={() => importInput.current?.click()}>
+								Імпортувати тему…
+							</button>
+							<button type="button" onClick={resetAll}>
+								Скинути все до стандартних
+							</button>
+						</div>
+					</details>
+					<input
+						ref={importInput}
+						type="file"
+						accept="application/json,.json"
+						hidden
+						onChange={(event) => {
+							void importTheme(event.target.files?.[0]);
+							event.target.value = "";
+						}}
+					/>
 					<button type="button" className="tp-btn tp-btn--ghost" disabled={!dirty} onClick={() => setDraft(saved)}>
 						Скасувати
 					</button>
@@ -135,12 +233,15 @@ export function ThemePage() {
 				</div>
 			</header>
 
-			{!enabled && (
-				<p className="tp-notice">
-					Налаштування теми вимкнено перемикачем «Застосовувати ці налаштування» на сторінці Settings цього плагіна. Кольори збережуться, але
-					на сайті не з'являться, доки його не ввімкнете.
-				</p>
-			)}
+			<section className="tp-section tp-section--flat">
+				<Switch
+					label="Застосовувати ці налаштування"
+					hint="Вимкніть, щоб тимчасово повернути стандартний вигляд, не стираючи значень. Шапка й підвал діють завжди."
+					checked={enabled}
+					onChange={(value) => set("enabled", value)}
+				/>
+				{!enabled && <p className="tp-notice">Кольори, шрифти й форма збережуться, але на сайті не з'являться, доки не ввімкнете перемикач.</p>}
+			</section>
 
 			<section className="tp-section">
 				<h2 className="tp-heading">Готові палітри</h2>
@@ -250,7 +351,17 @@ export function ThemePage() {
 				<section className="tp-section tp-preview-section">
 					<h2 className="tp-heading">Попередній перегляд</h2>
 					{MODES.map((mode) => (
-						<Preview key={mode.id} label={mode.label} color={(key) => effective(`${key}${mode.id}`)} />
+						<Preview
+							key={mode.id}
+							label={mode.label}
+							color={(key) => effective(`${key}${mode.id}`)}
+							style={{
+								"--p-font-body": resolveFont(draft, "Body"),
+								"--p-font-display": resolveFont(draft, "Display"),
+								"--p-font-heading": resolveFont(draft, "Heading"),
+								"--p-radius": resolveRadius(draft),
+							} as CSSProperties}
+						/>
 					))}
 				</section>
 			</div>
@@ -262,24 +373,28 @@ export function ThemePage() {
 						title="Шапка"
 						name="headerStyle"
 						options={HEADER_VARIANTS}
-						value={draft.headerStyle}
-						onChange={(value) => setDraft((current) => ({ ...current, headerStyle: value }))}
+						value={String(draft.headerStyle)}
+						onChange={(value) => set("headerStyle", value)}
 					/>
 					<LayoutChoice
 						title="Підвал"
 						name="footerStyle"
 						options={FOOTER_VARIANTS}
-						value={draft.footerStyle}
-						onChange={(value) => setDraft((current) => ({ ...current, footerStyle: value }))}
+						value={String(draft.footerStyle)}
+						onChange={(value) => set("footerStyle", value)}
 					/>
 				</div>
 			</section>
+
+			<TypographySection values={draft} set={set} />
+			<ShapeSection values={draft} set={set} />
+			<CustomCssSection values={draft} set={set} />
 		</div>
 	);
 }
 
-function Preview({ label, color }: { label: string; color: (key: string) => string }) {
-	const vars = Object.fromEntries(THEME_COLOR_TOKENS.map(({ key }) => [`--p-${key}`, color(key)])) as CSSProperties;
+function Preview({ label, color, style }: { label: string; color: (key: string) => string; style?: CSSProperties }) {
+	const vars = { ...Object.fromEntries(THEME_COLOR_TOKENS.map(({ key }) => [`--p-${key}`, color(key)])), ...style } as CSSProperties;
 	const checks = [
 		{ label: "Текст на фоні", ratio: contrast(color("text"), color("bg")) },
 		{ label: "Другорядний текст", ratio: contrast(color("textSecondary"), color("bg")) },

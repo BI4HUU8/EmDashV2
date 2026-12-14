@@ -2,10 +2,10 @@ import { definePlugin } from "emdash";
 import { themeSettingsSchema } from "./theme-settings.mjs";
 
 // Site theme. A native plugin, so it can ship a React admin page:
-// Admin → Тема сайту (src/plugins/theme-admin/) with the colour palette,
-// presets, preview and header/footer choice. The generated settings form
-// (Plugins → Site theme → Settings) still edits every field, and stays the
-// schema that validates what the page saves.
+// Admin → Тема сайту (src/plugins/theme-admin/) edits every setting: colours,
+// presets, fonts, shape, spacing, header/footer and custom CSS. The plugin is
+// hidden from Admin → Plugins (scripts/patch-emdash-admin.mjs); its settings
+// schema stays, because it validates what the page saves.
 //
 // Base.astro reads the saved values through src/utils/theme.ts and turns
 // them into CSS custom properties, so the plugin needs no hooks.

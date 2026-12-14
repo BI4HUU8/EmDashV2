@@ -55,7 +55,7 @@ const seo = getSeoMeta(category, {
 >
 	<section class="section">
 		<div class="container">
-			<a href="/" class="eyebrow">← Home</a>
+			<a href="/" class="eyebrow">← На головну</a>
 			<header class="section-header">
 				<h1 class="section-headline">{category.data.title}</h1>
 				{category.data.description && <p class="section-subheadline">{category.data.description}</p>}
@@ -72,7 +72,7 @@ const seo = getSeoMeta(category, {
 			{products.length > 0 ? (
 				<ProductCards products={products} />
 			) : (
-				<p class="lead">No products are available in this category yet.</p>
+				<p class="lead">У цій категорії поки немає товарів.</p>
 			)}
 		</div>
 	</section>

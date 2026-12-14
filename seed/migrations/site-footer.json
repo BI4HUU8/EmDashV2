@@ -1,0 +1,157 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"blockTypes": [
+		{
+			"slug": "site_footer",
+			"label": "Підвал сайту",
+			"description": "Тексти й перемикачі підвалу на всіх сторінках. Використовується на сторінці Footer (slug footer); інші блоки цієї сторінки показуються над колонками підвалу.",
+			"icon": "layout",
+			"category": "Сайт",
+			"currentVersion": 1,
+			"versions": [
+				{
+					"version": 1,
+					"fields": [
+						{
+							"slug": "tagline",
+							"label": "Опис під логотипом (порожньо — опис сайту з налаштувань)",
+							"type": "text",
+							"defaultValue": ""
+						},
+						{
+							"slug": "copyright",
+							"label": "Копірайт ({year} — поточний рік, {site} — назва сайту)",
+							"type": "string",
+							"defaultValue": "© {year} {site}. Усі права захищено."
+						},
+						{
+							"slug": "show_theme_switcher",
+							"label": "Показувати перемикач теми",
+							"type": "boolean",
+							"defaultValue": true
+						},
+						{
+							"slug": "light_label",
+							"label": "Підпис кнопки світлої теми",
+							"type": "string",
+							"defaultValue": "Світла"
+						},
+						{
+							"slug": "dark_label",
+							"label": "Підпис кнопки темної теми",
+							"type": "string",
+							"defaultValue": "Темна"
+						},
+						{
+							"slug": "system_label",
+							"label": "Підпис кнопки системної теми",
+							"type": "string",
+							"defaultValue": "Авто"
+						},
+						{
+							"slug": "show_powered_by",
+							"label": "Показувати «Працює на EmDash»",
+							"type": "boolean",
+							"defaultValue": true
+						},
+						{
+							"slug": "show_wordmark",
+							"label": "Показувати великий напис із назвою сайту внизу",
+							"type": "boolean",
+							"defaultValue": true
+						},
+						{
+							"slug": "anchor_id",
+							"label": "ID секції (малими літерами, для посилань /#footer)",
+							"type": "string"
+						}
+					]
+				}
+			]
+		}
+	],
+	"collections": [
+		{
+			"slug": "pages",
+			"label": "Pages",
+			"labelSingular": "Page",
+			"urlPattern": "/{slug}",
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"seo"
+			],
+			"fields": [
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "blocks",
+					"validation": {
+						"allowedTypes": [
+							"marketing_hero",
+							"marketing_features",
+							"marketing_testimonials",
+							"marketing_pricing",
+							"marketing_faq",
+							"marketing_logos",
+							"marketing_split",
+							"marketing_stats",
+							"marketing_cta",
+							"marketing_contact",
+							"marketing_text",
+							"marketing_code",
+							"shop_products",
+							"shop_categories",
+							"shop_featured",
+							"shop_benefits",
+							"shop_promo",
+							"shop_product_detail",
+							"marketing_steps",
+							"marketing_team",
+							"marketing_gallery",
+							"marketing_bento",
+							"marketing_timeline",
+							"marketing_comparison",
+							"marketing_quote",
+							"marketing_cards",
+							"marketing_banner",
+							"marketing_video",
+							"shop_cart",
+							"site_footer"
+						],
+						"maxItems": 20
+					}
+				}
+			]
+		}
+	],
+	"content": {
+		"pages": [
+			{
+				"id": "footer",
+				"slug": "footer",
+				"status": "published",
+				"data": {
+					"title": "Footer",
+					"content": [
+						{
+							"_type": "site_footer",
+							"_version": 1,
+							"_key": "footer",
+							"tagline": "",
+							"copyright": "© {year} {site}. Усі права захищено.",
+							"show_theme_switcher": true,
+							"light_label": "Світла",
+							"dark_label": "Темна",
+							"system_label": "Авто",
+							"show_powered_by": true,
+							"show_wordmark": true
+						}
+					]
+				}
+			}
+		]
+	}
+}

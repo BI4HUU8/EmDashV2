@@ -10,13 +10,51 @@ import {
 	writeFile,
 } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** The site URL from Admin → Settings → General (the `site:url` option), if any. */
+function readSettingsSiteUrl() {
+	try {
+		const db = new DatabaseSync(join(projectRoot, "data.db"), { readOnly: true });
+		try {
+			const row = db.prepare("SELECT value FROM options WHERE name = 'site:url'").get();
+			const value = row ? JSON.parse(String(row.value)) : "";
+			return typeof value === "string" && value.trim() ? new URL(value.trim()).origin : undefined;
+		} finally {
+			db.close();
+		}
+	} catch {
+		return undefined;
+	}
+}
+
+// Public domain: SITE_URL wins, else the site URL saved in the admin settings.
+const siteUrl = (process.env.SITE_URL || readSettingsSiteUrl())?.replace(/\/+$/, "");
+if (siteUrl && !/^https:\/\/[^/]+$/i.test(siteUrl)) {
+	throw new Error(`The site URL must look like https://example.com, got: ${siteUrl}`);
+}
+if (siteUrl) {
+	console.log(`Site URL: ${siteUrl}`);
+} else {
+	console.warn("\n⚠ No site URL: canonical links will point at localhost and no sitemap.xml is written.\n  Set it in Admin → Settings → General, or run: SITE_URL=https://your-domain npm run export\n");
+}
+// Pages that are drafts or demos: kept in the export but hidden from search engines.
+const noindexPaths = new Set(
+	(process.env.NOINDEX_PATHS ?? "/shop/test,/blocks-demo,/home2,/cart,/footer")
+		.split(",")
+		.map((path) => path.trim().replace(/\/+$/, ""))
+		.filter(Boolean),
+);
+const localOriginPattern = /https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?/gi;
+
 const astroCli = join(projectRoot, "node_modules/astro/bin/astro.mjs");
 const build = spawnSync(process.execPath, [astroCli, "build"], {
 	cwd: projectRoot,
+	env: { ...process.env, ...(siteUrl ? { SITE_URL: siteUrl } : {}) },
 	stdio: "inherit",
 });
 
@@ -34,7 +72,15 @@ await access(homePage);
 await access(llmsFile);
 await rm(outputDir, { recursive: true, force: true });
 await mkdir(outputDir, { recursive: true });
-await copyFile(llmsFile, join(outputDir, "llms.txt"));
+{
+	const llms = await readFile(llmsFile, "utf8");
+	await writeFile(join(outputDir, "llms.txt"), siteUrl ? llms.replace(localOriginPattern, siteUrl) : llms);
+}
+
+// Icons converted from the admin favicon (src/pages/favicon.ico.ts and friends).
+for (const file of ["favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "site.webmanifest"]) {
+	await copyFile(join(clientDir, file), join(outputDir, file));
+}
 
 async function findHtmlFiles(directory) {
 	const files = [];
@@ -62,8 +108,17 @@ const sitemapUrls = new Set();
 for (const page of pages) {
 	const destination = join(outputDir, relative(clientDir, page));
 	await mkdir(dirname(destination), { recursive: true });
-	await copyFile(page, destination);
-	const html = await readFile(page, "utf8");
+	let html = await readFile(page, "utf8");
+	if (siteUrl) html = html.replace(localOriginPattern, siteUrl);
+	// EmDash links the original favicon upload; the converted icons replace it.
+	html = html.replace(/<link rel="icon" href="\/_emdash\/api\/media\/file\/[^"]*"[^>]*>/g, "");
+	const urlPath = `/${relative(clientDir, page).split(sep).join("/")}`
+		.replace(/(^|\/)index\.html$/, "")
+		.replace(/\/+$/, "");
+	if (noindexPaths.has(decodeURIComponent(urlPath || "/")) && !/name=["']robots["']/i.test(html)) {
+		html = html.replace(/<head>/i, '<head><meta name="robots" content="noindex, follow">');
+	}
+	await writeFile(destination, html);
 	if (!/<meta\s+name=["']robots["']\s+content=["'][^"']*\bnoindex\b/i.test(html)) {
 		const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1];
 		if (canonical) sitemapUrls.add(canonical.replace(/&amp;/g, "&"));
@@ -75,6 +130,7 @@ for (const page of pages) {
 	}
 }
 
+const exportDate = new Date().toISOString().slice(0, 10);
 const sitemapOrigin = [...sitemapUrls]
 	.map((canonical) => new URL(canonical).origin)
 	.find((origin) => !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin));
@@ -87,7 +143,7 @@ if (publicSitemapUrls.length > 0) {
 		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
 		...publicSitemapUrls.map(
 			(canonical) =>
-				`  <url><loc>${canonical.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</loc></url>`,
+				`  <url><loc>${canonical.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</loc><lastmod>${exportDate}</lastmod></url>`,
 		),
 		"</urlset>",
 		"",

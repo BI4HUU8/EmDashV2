@@ -1,0 +1,10 @@
+---
+// The "Підвал сайту" block holds settings, not content: Base.astro reads it
+// from the Footer page (Pages → footer) and applies it to the site footer.
+// Placed on any other page, it renders nothing.
+import type { BlockComponentProps } from "emdash/ui";
+import type { PageContentBlock } from "../../../emdash-env";
+
+type FooterBlock = Extract<PageContentBlock, { _type: "site_footer" }>;
+type Props = BlockComponentProps<FooterBlock>;
+---
