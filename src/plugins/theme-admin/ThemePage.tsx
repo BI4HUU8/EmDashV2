@@ -1,9 +1,10 @@
 /** @jsxImportSource react */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { FOOTER_VARIANTS, HEADER_VARIANTS, THEME_COLOR_TOKENS, themeSettingsSchema } from "../theme-settings.mjs";
+import { THEME_COLOR_TOKENS, themeSettingsSchema } from "../theme-settings.mjs";
 import { ColorPicker } from "./ColorPicker";
 import { contrast, cssToHex } from "./colors";
 import { readColorDefaults } from "./css-defaults";
+import { LayoutSection, topbarError } from "./LayoutSection";
 import { presets } from "./presets";
 import {
 	CustomCssSection,
@@ -58,6 +59,7 @@ function normalize(values: Record<string, unknown>): Values {
 	// Select fields reject an empty string, so start from the real defaults.
 	result.headerStyle ||= "glass";
 	result.footerStyle ||= "columns";
+	result.topbarStyle ||= "sunken";
 	return result;
 }
 
@@ -115,6 +117,8 @@ export function ThemePage() {
 			return next;
 		});
 
+	const modeColor = useCallback((key: string, mode: Mode) => effective(`${key}${mode}`), [effective]);
+
 	const set = (key: string, value: string | number | boolean) => setDraft((current) => ({ ...current, [key]: value }));
 
 	const dirty = saved !== null && KEYS.some((key) => draft[key] !== saved[key]);
@@ -123,6 +127,7 @@ export function ThemePage() {
 		(["fontBodyCustom", "fontDisplayCustom", "fontHeadingCustom", "fontNavCustom"] as const)
 			.map((key) => fontFamilyError(String(draft[key] ?? "")))
 			.find(Boolean) ??
+		topbarError(draft) ??
 		null;
 
 	// Leaving with unsaved changes asks first.
@@ -367,25 +372,7 @@ export function ThemePage() {
 				</section>
 			</div>
 
-			<section className="tp-section">
-				<h2 className="tp-heading">Шапка і підвал</h2>
-				<div className="tp-layouts">
-					<LayoutChoice
-						title="Шапка"
-						name="headerStyle"
-						options={HEADER_VARIANTS}
-						value={String(draft.headerStyle)}
-						onChange={(value) => set("headerStyle", value)}
-					/>
-					<LayoutChoice
-						title="Підвал"
-						name="footerStyle"
-						options={FOOTER_VARIANTS}
-						value={String(draft.footerStyle)}
-						onChange={(value) => set("footerStyle", value)}
-					/>
-				</div>
-			</section>
+			<LayoutSection values={draft} set={set} color={modeColor} />
 
 			<TypographySection values={draft} set={set} />
 			<NavFontSection values={draft} set={set} />
@@ -444,36 +431,5 @@ function Preview({ label, color, style }: { label: string; color: (key: string) 
 				})}
 			</ul>
 		</figure>
-	);
-}
-
-function LayoutChoice({
-	title,
-	name,
-	options,
-	value,
-	onChange,
-}: {
-	title: string;
-	name: string;
-	options: Record<string, string>;
-	value: string;
-	onChange: (value: string) => void;
-}) {
-	return (
-		<fieldset className="tp-layout">
-			<legend className="tp-layout__title">{title}</legend>
-			<div className="tp-layout__options">
-				{Object.entries(options).map(([key, label]) => (
-					<label key={key} className="tp-layout__option">
-						<input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(key)} />
-						<span className={`tp-layout__art tp-layout__art--${name}-${key}`} aria-hidden="true">
-							<i />
-						</span>
-						<span>{label}</span>
-					</label>
-				))}
-			</div>
-		</fieldset>
 	);
 }

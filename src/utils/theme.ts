@@ -6,9 +6,24 @@ import {
 	RADIUS_PRESETS,
 	SPACING_PRESETS,
 	THEME_COLOR_TOKENS,
+	TOPBAR_VARIANTS,
+	emailHref,
+	parseTopbarLinks,
+	phoneHref,
 } from "../plugins/theme-settings.mjs";
 
 export const THEME_PLUGIN_ID = "site-theme";
+
+export interface SiteTopbar {
+	/** A key of TOPBAR_VARIANTS. */
+	style: string;
+	text: string;
+	phone: { label: string; url: string } | null;
+	email: { label: string; url: string } | null;
+	address: string;
+	links: { label: string; url: string }[];
+	social: boolean;
+}
 
 export interface SiteTheme {
 	/** Token overrides, ready for a <style> element. Empty when nothing is set. */
@@ -21,6 +36,8 @@ export interface SiteTheme {
 	header: string;
 	/** Footer layout, a key of FOOTER_VARIANTS. */
 	footer: string;
+	/** Mini top bar above the header, or null when it is off or empty. */
+	topbar: SiteTopbar | null;
 	/** Hex page backgrounds for the theme-color meta tags. */
 	themeColor: { light: string | null; dark: string | null };
 }
@@ -31,6 +48,7 @@ const EMPTY_THEME: SiteTheme = {
 	fontStylesheetUrl: null,
 	header: "glass",
 	footer: "columns",
+	topbar: null,
 	themeColor: { light: null, dark: null },
 };
 
@@ -87,6 +105,24 @@ function escapeStyleText(css: string): string {
 	return css.replace(/</g, "\\3c ");
 }
 
+function buildTopbar(settings: Record<string, unknown>): SiteTopbar | null {
+	if (settings.topbarEnabled !== true) return null;
+	const phone = str(settings.topbarPhone).slice(0, 40);
+	const phoneUrl = phoneHref(phone);
+	const email = str(settings.topbarEmail);
+	const emailUrl = emailHref(email);
+	const topbar: SiteTopbar = {
+		style: pickVariant(settings.topbarStyle, TOPBAR_VARIANTS, "sunken"),
+		text: str(settings.topbarText).slice(0, 160),
+		phone: phoneUrl ? { label: phone, url: phoneUrl } : null,
+		email: emailUrl ? { label: email, url: emailUrl } : null,
+		address: str(settings.topbarAddress).slice(0, 160),
+		links: parseTopbarLinks(settings.topbarLinks),
+		social: settings.topbarSocial !== false,
+	};
+	return topbar;
+}
+
 function pickVariant(value: unknown, variants: Record<string, string>, fallback: string): string {
 	const key = str(value);
 	return key && Object.hasOwn(variants, key) ? key : fallback;
@@ -96,7 +132,8 @@ export function buildSiteTheme(settings: Record<string, unknown>): SiteTheme {
 	// Layouts are structural, so they apply even when the style overrides are off.
 	const header = pickVariant(settings.headerStyle, HEADER_VARIANTS, EMPTY_THEME.header);
 	const footer = pickVariant(settings.footerStyle, FOOTER_VARIANTS, EMPTY_THEME.footer);
-	if (settings.enabled === false) return { ...EMPTY_THEME, header, footer };
+	const topbar = buildTopbar(settings);
+	if (settings.enabled === false) return { ...EMPTY_THEME, header, footer, topbar };
 
 	const declarations: string[] = [];
 	const darkOnly: string[] = [];
@@ -190,6 +227,7 @@ export function buildSiteTheme(settings: Record<string, unknown>): SiteTheme {
 		fontStylesheetUrl: sanitizeFontUrl(settings.fontStylesheetUrl),
 		header,
 		footer,
+		topbar,
 		themeColor: { light: bgLight, dark: bgDark ? hex(bgDark) : bgLight },
 	};
 }

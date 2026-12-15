@@ -94,6 +94,59 @@ export const FOOTER_VARIANTS = {
 	night: "Темна панель",
 };
 
+/** Mini top bar above the header: classes .topbar--{key} in layout-variants.css. */
+export const TOPBAR_VARIANTS = {
+	sunken: "Світла смуга",
+	night: "Темна смуга",
+	brand: "Кольору кнопок (бренд)",
+	plain: "Без фону, як сторінка",
+};
+
+const SAFE_HREF = /^(?:https?:\/\/[^\s"'<>]+|mailto:[^\s"'<>]+|tel:\+?[\d\s()-]+|\/(?!\/)[^\s"'<>]*|#[\w-]*)$/i;
+
+/**
+ * Links of the top bar, one per line: `Назва | /url`. Lines without a
+ * safe URL (http, https, mailto:, tel:, a site path or a #fragment) are
+ * skipped. Shared by the site (src/utils/theme.ts) and the admin page.
+ * @param {unknown} value
+ * @returns {{ label: string, url: string }[]}
+ */
+export function parseTopbarLinks(value) {
+	if (typeof value !== "string") return [];
+	const links = [];
+	for (const line of value.split(/\r?\n/)) {
+		const index = line.lastIndexOf("|");
+		if (index < 0) continue;
+		const label = line.slice(0, index).trim().slice(0, 60);
+		const url = line.slice(index + 1).trim();
+		if (label && url.length <= 500 && SAFE_HREF.test(url)) links.push({ label, url });
+		if (links.length >= 8) break;
+	}
+	return links;
+}
+
+/**
+ * A tel: link for a phone number typed in any format, or null.
+ * @param {unknown} value
+ */
+export function phoneHref(value) {
+	if (typeof value !== "string") return null;
+	const digits = value.replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
+	return digits.replace("+", "").length >= 5 && digits.length <= 20 ? `tel:${digits}` : null;
+}
+
+const EMAIL = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
+
+/**
+ * A mailto: link for an email address, or null.
+ * @param {unknown} value
+ */
+export function emailHref(value) {
+	if (typeof value !== "string") return null;
+	const email = value.trim();
+	return email.length <= 200 && EMAIL.test(email) ? `mailto:${email}` : null;
+}
+
 /** Vertical rhythm presets for --section-space. */
 export const SPACING_PRESETS = {
 	compact: { label: "Компактно", value: "clamp(40px, 4.5vw, 64px)" },
@@ -154,6 +207,54 @@ export const themeSettingsSchema = {
 		label: "Вигляд підвалу (footer)",
 		options: Object.entries(FOOTER_VARIANTS).map(([value, label]) => ({ value, label })),
 		default: "columns",
+	},
+
+	topbarEnabled: {
+		type: "boolean",
+		label: "Міні-надменю над шапкою",
+		description: "Тонка смуга над шапкою: графік роботи, телефон, пошта, адреса, посилання й соцмережі.",
+		default: false,
+	},
+	topbarStyle: {
+		type: "select",
+		label: "Вигляд міні-надменю",
+		options: Object.entries(TOPBAR_VARIANTS).map(([value, label]) => ({ value, label })),
+		default: "sunken",
+	},
+	topbarText: {
+		type: "string",
+		label: "Надменю: текст (графік, оголошення)",
+		placeholder: "Пн–Сб 9:00–19:00",
+		default: "",
+	},
+	topbarPhone: {
+		type: "string",
+		label: "Надменю: телефон",
+		placeholder: "+380 44 123 45 67",
+		default: "",
+	},
+	topbarEmail: {
+		type: "string",
+		label: "Надменю: пошта",
+		default: "",
+	},
+	topbarAddress: {
+		type: "string",
+		label: "Надменю: адреса",
+		default: "",
+	},
+	topbarLinks: {
+		type: "string",
+		multiline: true,
+		label: "Надменю: посилання",
+		description: "Одне на рядок у форматі «Назва | /адреса». До 8 посилань.",
+		default: "",
+	},
+	topbarSocial: {
+		type: "boolean",
+		label: "Надменю: іконки соцмереж",
+		description: "З Налаштування → Соціальні посилання.",
+		default: true,
 	},
 
 	...colorFields,

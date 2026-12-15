@@ -10,7 +10,161 @@
   Selectors start with the element class plus the variant class, so they
   outrank Base.astro's scoped rules whatever order the stylesheets load in.
   The default variants (glass, columns) need no rules here.
+
+  The mini top bar (.topbar, "Міні-надменю") sits above the header and
+  scrolls away with the page; .topbar--{sunken|night|brand|plain} sets its
+  colours and .topbar--under-{header variant} lines its content up with
+  the header below.
 */
+
+/* ---------- Mini top bar ---------- */
+
+.topbar {
+	--topbar-bg: var(--color-sunken);
+	--topbar-text: var(--color-text-secondary);
+	--topbar-strong: var(--color-text);
+	--topbar-hover: color-mix(in srgb, currentColor 10%, transparent);
+	position: relative;
+	z-index: 51;
+	background: var(--topbar-bg);
+	color: var(--topbar-text);
+	font-size: 13px;
+	line-height: 1.3;
+}
+
+.topbar--night {
+	--topbar-bg: var(--color-night);
+	--topbar-text: var(--color-on-night-muted);
+	--topbar-strong: var(--color-on-night);
+}
+
+.topbar--brand {
+	--topbar-bg: var(--color-brand);
+	--topbar-text: color-mix(in srgb, var(--color-on-brand) 82%, transparent);
+	--topbar-strong: var(--color-on-brand);
+}
+
+.topbar--plain {
+	--topbar-bg: transparent;
+}
+
+.topbar__inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 24px;
+	width: min(100% - var(--sheet-inset) * 2, var(--wide-width) + 40px);
+	min-height: 38px;
+	margin-inline: auto;
+	padding-inline: 24px 10px;
+}
+
+/* Solid, minimal and centred headers line up with the content column. */
+.topbar--under-solid .topbar__inner,
+.topbar--under-minimal .topbar__inner {
+	width: min(100% - var(--gutter) * 2, var(--wide-width));
+	padding-inline: 0;
+}
+
+.topbar__group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 20px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.topbar__group--links {
+	flex: none;
+	gap: 4px 16px;
+	margin-inline-start: auto;
+}
+
+.topbar__group li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.topbar__group svg {
+	flex: none;
+	width: 15px;
+	height: 15px;
+	opacity: 0.8;
+}
+
+.topbar__text span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.topbar a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: inherit;
+	white-space: nowrap;
+	transition: color var(--transition-fast);
+}
+
+.topbar a:hover {
+	color: var(--topbar-strong);
+}
+
+.topbar .topbar__phone {
+	color: var(--topbar-strong);
+	font-weight: 600;
+}
+
+.topbar .topbar__icon {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	transition:
+		background-color var(--transition-fast),
+		color var(--transition-fast);
+}
+
+.topbar .topbar__icon:hover {
+	background: var(--topbar-hover);
+}
+
+.topbar .topbar__icon svg {
+	opacity: 1;
+}
+
+.topbar__group--links li:has(.topbar__icon) + li:has(.topbar__icon) {
+	margin-inline-start: -12px;
+}
+
+/* Narrow screens keep the text, the phone and the icons. */
+@media (max-width: 760px) {
+	.topbar__wide {
+		display: none !important;
+	}
+
+	.topbar__inner {
+		padding-inline: 16px 8px;
+	}
+}
+
+@media (max-width: 420px) {
+	.topbar__group--info:has(+ .topbar__group--links .topbar__phone) {
+		display: none;
+	}
+
+	.topbar__group--links {
+		margin-inline: auto;
+	}
+}
+
 
 /* ---------- Header: solid bar ---------- */
 

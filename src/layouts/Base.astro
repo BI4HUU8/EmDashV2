@@ -137,6 +137,20 @@ const showThemeSwitcher = footerSettings?.show_theme_switcher !== false;
 const showPoweredBy = footerSettings?.show_powered_by !== false;
 const showWordmark = footerSettings?.show_wordmark !== false;
 const wordmarkLength = [...siteTitle].length;
+
+// Mini top bar (Тема сайту › Шапка і підвал › Міні-надменю).
+const topbar = siteTheme.topbar;
+const topbarSocial = topbar?.social ? socialLinks : [];
+const showTopbar =
+	!!topbar &&
+	!!(
+		topbar.text ||
+		topbar.address ||
+		topbar.phone ||
+		topbar.email ||
+		topbar.links.length ||
+		topbarSocial.length
+	);
 ---
 
 <!doctype html>
@@ -210,6 +224,58 @@ const wordmarkLength = [...siteTitle].length;
 		)}
 		<EmDashBodyStart page={pageCtx} />
 		<a href="#main" class="skip-link">Перейти до вмісту</a>
+		{showTopbar && topbar && (
+			<div class={`topbar topbar--${topbar.style} topbar--under-${siteTheme.header}`}>
+				<div class="topbar__inner">
+					<ul class="topbar__group topbar__group--info">
+						{topbar.text && (
+							<li class="topbar__text">
+								<Icon name="ph:clock" aria-hidden="true" />
+								<span>{topbar.text}</span>
+							</li>
+						)}
+						{topbar.address && (
+							<li class="topbar__wide">
+								<Icon name="ph:map-pin" aria-hidden="true" />
+								<span>{topbar.address}</span>
+							</li>
+						)}
+					</ul>
+					<ul class="topbar__group topbar__group--links">
+						{topbar.links.map((link) => (
+							<li class="topbar__wide">
+								<a href={link.url} {...(/^https?:/i.test(link.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+									{link.label}
+								</a>
+							</li>
+						))}
+						{topbar.email && (
+							<li class="topbar__wide">
+								<a href={topbar.email.url}>
+									<Icon name="ph:envelope" aria-hidden="true" />
+									{topbar.email.label}
+								</a>
+							</li>
+						)}
+						{topbar.phone && (
+							<li>
+								<a href={topbar.phone.url} class="topbar__phone">
+									<Icon name="ph:phone" aria-hidden="true" />
+									{topbar.phone.label}
+								</a>
+							</li>
+						)}
+						{topbarSocial.map((link) => (
+							<li>
+								<a href={link.url} class="topbar__icon" target="_blank" rel="noopener noreferrer me" aria-label={link.label} title={link.label}>
+									<Icon name={link.icon} aria-hidden="true" />
+								</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			</div>
+		)}
 		<header class={`site-header header--${siteTheme.header}`}>
 			<div class="nav">
 				<a href="/" class="nav__logo">
