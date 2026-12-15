@@ -140,3 +140,24 @@ for (const [original, patched] of appPatches) {
 }
 writeFileSync(appPath, app);
 
+
+// The dev-bypass login (README) re-applies seed/seed.json on every visit.
+// Seeding replaces every item of each menu and widget area the seed lists,
+// so each login reset the menus edited in Меню & Футер to the seed's (only
+// the phone link in the header; nothing in the footer columns). Once the
+// site is set up, keep seeding schema but leave menus and widget areas alone.
+const devBypassPath = resolve(
+	root,
+	"node_modules/emdash/dist/astro/routes/api/setup/dev-bypass.mjs",
+);
+const devBypassOriginal = "const seedResult = await applySeed(emdash.db, seed, {";
+const devBypassPatched =
+	'const seedResult = await applySeed(emdash.db, await new OptionsRepository(emdash.db).get("emdash:setup_complete") ? { ...seed, menus: void 0, widgetAreas: void 0 } : seed, {';
+const devBypass = readFileSync(devBypassPath, "utf8");
+if (!devBypass.includes(devBypassPatched)) {
+	const count = devBypass.split(devBypassOriginal).length - 1;
+	if (count !== 1) {
+		throw new Error(`dev-bypass patch anchor found ${count} times; review scripts/patch-emdash-admin.mjs.`);
+	}
+	writeFileSync(devBypassPath, devBypass.replace(devBypassOriginal, devBypassPatched));
+}

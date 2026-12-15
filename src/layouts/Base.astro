@@ -180,15 +180,23 @@ const showTopbar =
 		{!image && siteLogoImage?.src && (
 			<meta name="twitter:image" content={new URL(siteLogoImage.src, siteUrl).href} />
 		)}
+		{/* data-light / data-dark let the footer theme switcher repaint the
+		   browser chrome (Safari tints its toolbar with theme-color). */}
 		<meta
 			name="theme-color"
 			content={siteTheme.themeColor.light ?? "#ffffff"}
 			media="(prefers-color-scheme: light)"
+			data-light={siteTheme.themeColor.light ?? "#ffffff"}
+			data-dark={siteTheme.themeColor.dark ?? "#0c0b0a"}
+			data-scheme="light"
 		/>
 		<meta
 			name="theme-color"
 			content={siteTheme.themeColor.dark ?? "#0c0b0a"}
 			media="(prefers-color-scheme: dark)"
+			data-light={siteTheme.themeColor.light ?? "#ffffff"}
+			data-dark={siteTheme.themeColor.dark ?? "#0c0b0a"}
+			data-scheme="dark"
 		/>
 		{siteTheme.fontStylesheetUrl && (
 			<>
@@ -213,6 +221,10 @@ const showTopbar =
 				var theme = i >= 0 ? c.slice(i + 6).split(";")[0] : null;
 				if (theme === "dark" || theme === "light") {
 					document.documentElement.classList.add(theme);
+					var metas = document.querySelectorAll('meta[name="theme-color"][data-scheme]');
+					for (var m = 0; m < metas.length; m++) {
+						metas[m].setAttribute("content", metas[m].getAttribute("data-" + theme));
+					}
 				}
 			})();
 		</script>
@@ -551,6 +563,15 @@ const showTopbar =
 					root.classList.remove("light", "dark");
 					root.classList.add(theme);
 				}
+				// Browser chrome colour: the chosen theme's, or each meta's own
+				// scheme when following the OS.
+				document
+					.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"][data-scheme]')
+					.forEach((meta) => {
+						const scheme = theme === "system" ? meta.dataset.scheme : theme;
+						const color = scheme === "dark" ? meta.dataset.dark : meta.dataset.light;
+						if (color) meta.content = color;
+					});
 				updateActiveBtn(theme);
 			}
 
@@ -670,6 +691,11 @@ const showTopbar =
 
 				html {
 					scroll-behavior: smooth;
+					/* Paint the page canvas from the root, which carries the
+					   .light / .dark class. Left to propagate from <body>,
+					   Firefox and Safari keep the old canvas colour after the
+					   footer theme switcher runs, until the page reloads. */
+					background-color: var(--color-bg);
 				}
 
 				@media (prefers-reduced-motion: reduce) {
