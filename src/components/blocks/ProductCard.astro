@@ -32,9 +32,13 @@ const available = isEnabled(in_stock);
 	<div class="product-card__details">
 		<h3 class="product-card__title"><a href={`/shop/${product.id}`}>{title}</a></h3>
 		<div class="product-card__prices">
-			<span class="product-card__price">{formatPrice(price_uah, currency)}</span>
+			<span class="product-card__price">
+				<span class="visually-hidden">Ціна: </span>{formatPrice(price_uah, currency)}
+			</span>
 			{typeof compare_at_uah === "number" && compare_at_uah > price_uah && (
-				<del class="product-card__old-price">{formatPrice(compare_at_uah, currency)}</del>
+				<del class="product-card__old-price">
+					<span class="visually-hidden">Стара ціна: </span>{formatPrice(compare_at_uah, currency)}
+				</del>
 			)}
 		</div>
 		{available && priceMinor !== null ? (
@@ -48,6 +52,7 @@ const available = isEnabled(in_stock);
 				data-product-currency={currency}
 				data-product-title={title}
 				data-product-price-minor={priceMinor}
+				aria-label={`Додати в кошик: ${title}`}
 			>
 				Додати в кошик
 			</button>

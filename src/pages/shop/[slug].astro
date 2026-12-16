@@ -14,6 +14,7 @@ import ShopProductDetail from "../../components/ShopProductDetail.astro";
 import { isEnabled, normalizeCurrency, toMinorUnits } from "../../utils/shop";
 import { resolvePublicSiteUrl } from "../../utils/site";
 import { breadcrumbList } from "../../utils/structured-data";
+import { toMetaDescription } from "../../utils/text";
 
 export async function getStaticPaths() {
 	const { entries, error } = await getEmDashCollection("products", {
@@ -80,6 +81,9 @@ const breadcrumbs = breadcrumbList(
 	],
 	siteUrl,
 );
+// Товар → SEO panel in the admin overrides both; otherwise the product's own text and photo.
+const metaDescription = seo.description || toMetaDescription(product.data.description);
+const shareImage = seo.ogImage || productImage;
 const productStructuredData = {
 	"@type": "Product",
 	name: product.data.title,
@@ -104,11 +108,12 @@ const productStructuredData = {
 <Base
 	title={seo.title ?? product.data.title}
 	pageTitle={product.data.title}
-	description={seo.description ?? product.data.description}
-	image={seo.ogImage}
+	description={metaDescription}
+	image={shareImage}
 	canonical={seo.canonical}
 	robots={seo.robots}
 	structuredData={[productStructuredData, breadcrumbs]}
+	content={{ collection: "products", id: product.data.id, slug: product.id }}
 >
 	<div class="page-blocks" {...(templatePage ? templatePage.edit.content : {})}>
 		{templateBlocks.length > 0 ? (

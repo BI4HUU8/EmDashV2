@@ -529,6 +529,7 @@ const showTopbar =
 			)}
 		</footer>
 
+		<p class="visually-hidden" role="status" aria-live="polite" data-cart-announcer></p>
 		<EmDashBodyEnd page={pageCtx} />
 
 		<script>
@@ -563,6 +564,12 @@ const showTopbar =
 				addShopCartLine({ productSlug, productId, crmId, currency, title, priceMinor });
 				const label = button.textContent;
 				button.textContent = "Додано ✓";
+				// The button keeps its aria-label, so screen readers hear the result here.
+				const announcer = document.querySelector("[data-cart-announcer]");
+				if (announcer) {
+					announcer.textContent = "";
+					window.setTimeout(() => (announcer.textContent = `Додано в кошик: ${title}`), 50);
+				}
 				window.setTimeout(() => {
 					if (button.isConnected && label) button.textContent = label;
 				}, 1200);
@@ -680,6 +687,15 @@ const showTopbar =
 		</script>
 
 		<style is:global>
+			.visually-hidden {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+				white-space: nowrap;
+			}
+
 			/*
 			 * Establish layer order: "base" has lower priority than unlayered
 			 * styles, so theme.css overrides always win regardless of source

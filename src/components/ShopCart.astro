@@ -20,6 +20,13 @@ export interface CartLabels {
 	referenceLabel: string;
 	priceChangedMessage: string;
 	errorMessage: string;
+	messengerLabel: string;
+	messengerContactLabel: string;
+	increaseLabel: string;
+	decreaseLabel: string;
+	quantityLabel: string;
+	timeoutMessage: string;
+	contactRequiredMessage: string;
 }
 
 const defaultCartLabels: CartLabels = {
@@ -41,7 +48,17 @@ const defaultCartLabels: CartLabels = {
 	referenceLabel: "Номер замовлення:",
 	priceChangedMessage: "Ціни змінилися. Перевірте оновлену суму та надішліть замовлення ще раз.",
 	errorMessage: "Не вдалося надіслати замовлення. Спробуйте ще раз.",
+	messengerLabel: "Де вам зручніше написати",
+	messengerContactLabel: "Нік або номер у месенджері, якщо відрізняється від телефону",
+	increaseLabel: "Збільшити кількість",
+	decreaseLabel: "Зменшити кількість",
+	quantityLabel: "Кількість",
+	timeoutMessage: "Сервер замовлень не відповідає. Перевірте з'єднання та спробуйте ще раз.",
+	contactRequiredMessage: "Вкажіть номер телефону, щоб ми могли з вами зв'язатися.",
 };
+
+/** Optional messenger choice; the value goes to the CRM order notes. */
+const messengers = ["Viber", "Telegram", "WhatsApp", "Instagram"];
 
 interface Props {
 	/** Rendered as the page h1 when set (used when there is no Cart page in the admin). */
@@ -67,6 +84,11 @@ const clientLabels = {
 	referenceLabel: labels.referenceLabel,
 	priceChangedMessage: labels.priceChangedMessage,
 	errorMessage: labels.errorMessage,
+	increaseLabel: labels.increaseLabel,
+	decreaseLabel: labels.decreaseLabel,
+	quantityLabel: labels.quantityLabel,
+	timeoutMessage: labels.timeoutMessage,
+	contactRequiredMessage: labels.contactRequiredMessage,
 };
 
 const orderApiUrl =
@@ -102,13 +124,39 @@ const orderApiUrl =
 					<input name="name" autocomplete="name" required minlength="2" maxlength="100" />
 				</label>
 				<label>
-					{labels.emailLabel}
-					<input name="email" type="email" autocomplete="email" required maxlength="254" />
+					{labels.phoneLabel}
+					<input
+						name="phone"
+						type="tel"
+						inputmode="tel"
+						autocomplete="tel"
+						required
+						minlength="10"
+						maxlength="40"
+						placeholder="+380 XX XXX XX XX"
+					/>
 				</label>
 				<label>
-					<span>{labels.phoneLabel} {labels.optionalLabel && <span class="shop-cart__optional">{labels.optionalLabel}</span>}</span>
-					<input name="phone" type="tel" autocomplete="tel" maxlength="40" />
+					<span>{labels.emailLabel} {labels.optionalLabel && <span class="shop-cart__optional">{labels.optionalLabel}</span>}</span>
+					<input name="email" type="email" autocomplete="email" maxlength="254" />
 				</label>
+				<fieldset class="shop-cart__messengers">
+					<legend>
+						{labels.messengerLabel} {labels.optionalLabel && <span class="shop-cart__optional">{labels.optionalLabel}</span>}
+					</legend>
+					<div class="shop-cart__messenger-options">
+						{messengers.map((messenger) => (
+							<label class="shop-cart__messenger">
+								<input type="radio" name="messenger" value={messenger} />
+								<span>{messenger}</span>
+							</label>
+						))}
+					</div>
+					<label class="shop-cart__messenger-contact" data-messenger-contact hidden>
+						{labels.messengerContactLabel}
+						<input name="messenger_contact" autocomplete="off" maxlength="100" />
+					</label>
+				</fieldset>
 				<label class="shop-cart__honeypot" aria-hidden="true">
 					Website
 					<input name="website" tabindex="-1" autocomplete="off" />
@@ -195,10 +243,11 @@ const orderApiUrl =
 			window.dispatchEvent(new Event(CART_UPDATED_EVENT));
 		}
 
-		function makeButton(label, action, slug, disabled = false) {
+		function makeButton(label, action, slug, disabled = false, ariaLabel = "") {
 			const button = document.createElement("button");
 			button.type = "button";
 			button.textContent = label;
+			if (ariaLabel) button.setAttribute("aria-label", ariaLabel);
 			button.dataset.cartAction = action;
 			button.dataset.productSlug = slug;
 			button.disabled = disabled;
@@ -243,18 +292,37 @@ const orderApiUrl =
 
 				const quantity = document.createElement("div");
 				quantity.className = "shop-cart__quantity";
-				quantity.append(makeButton("−", "decrease", item.productSlug, item.quantity <= 1));
+				quantity.setAttribute("role", "group");
+				quantity.setAttribute("aria-label", `${labels.quantityLabel || "Кількість"}: ${item.title}`);
+				quantity.append(
+					makeButton(
+						"−",
+						"decrease",
+						item.productSlug,
+						item.quantity <= 1,
+						`${labels.decreaseLabel || "Зменшити кількість"}: ${item.title}`,
+					),
+				);
 				const quantityValue = document.createElement("span");
+				quantityValue.className = "shop-cart__quantity-value";
 				quantityValue.textContent = String(item.quantity);
+				quantityValue.setAttribute("aria-label", `${labels.quantityLabel || "Кількість"}: ${item.quantity}`);
 				quantity.append(
 					quantityValue,
-					makeButton("+", "increase", item.productSlug, item.quantity >= 10),
+					makeButton(
+						"+",
+						"increase",
+						item.productSlug,
+						item.quantity >= 10,
+						`${labels.increaseLabel || "Збільшити кількість"}: ${item.title}`,
+					),
 				);
 
 				const lineTotal = document.createElement("strong");
 				lineTotal.className = "shop-cart__line-total";
 				lineTotal.textContent = formatMinorUnits(item.priceMinor * item.quantity, currency);
-				const remove = makeButton(labels.removeLabel || "Видалити", "remove", item.productSlug);
+				const removeLabel = labels.removeLabel || "Видалити";
+				const remove = makeButton(removeLabel, "remove", item.productSlug, false, `${removeLabel}: ${item.title}`);
 				remove.className = "shop-cart__remove";
 				row.append(description, quantity, lineTotal, remove);
 				linesElement.append(row);
@@ -290,34 +358,81 @@ const orderApiUrl =
 			renderCart();
 		});
 
+		const messengerContact = root.querySelector("[data-messenger-contact]");
+		form.addEventListener("change", (event) => {
+			if (event.target instanceof HTMLInputElement && event.target.name === "messenger") {
+				messengerContact.hidden = false;
+			}
+		});
+
+		// Reads the body whatever it is: the CRM may answer with HTML or nothing (502, timeouts).
+		async function readResponse(response) {
+			const text = await response.text().catch(() => "");
+			if (!text) return null;
+			try {
+				return JSON.parse(text);
+			} catch {
+				return null;
+			}
+		}
+
+		function serverMessage(result) {
+			if (!isRecord(result)) return "";
+			const message = typeof result.error === "string" ? result.error : result.message;
+			return typeof message === "string" ? message.trim().slice(0, 300) : "";
+		}
+
+		const ORDER_TIMEOUT_MS = 20000;
+
 		form.addEventListener("submit", async (event) => {
 			event.preventDefault();
 			const cart = readCart();
 			if (cart.length === 0) return;
 			if (!orderUrl) {
 				statusElement.textContent =
-					"The order service is not configured. Please contact the site owner.";
+					"Прийом замовлень не налаштований. Зв'яжіться з нами по телефону.";
 				return;
 			}
 
+			const formData = new FormData(form);
+			// Honeypot: bots fill the hidden field; pretend success without sending.
+			if (formData.get("website")) {
+				saveCart([]);
+				form.reset();
+				renderCart();
+				return;
+			}
+
+			const text = (name) => String(formData.get(name) ?? "").trim();
+			const phone = text("phone");
+			if (phone.replace(/\D/g, "").length < 10) {
+				statusElement.textContent = labels.contactRequiredMessage;
+				form.elements.namedItem("phone")?.focus();
+				return;
+			}
+			const email = text("email");
+			const messenger = text("messenger");
+			const messengerHandle = text("messenger_contact");
+			const contactNote = messenger
+				? `Зв'язок: ${messenger}${messengerHandle ? ` (${messengerHandle})` : ""}`
+				: "";
+
 			statusElement.textContent = "";
 			submitButton.disabled = true;
+			const controller = new AbortController();
+			const timer = setTimeout(() => controller.abort(), ORDER_TIMEOUT_MS);
 			try {
-				const formData = new FormData(form);
-				// Honeypot: bots fill the hidden field; pretend success without sending.
-				if (formData.get("website")) {
-					saveCart([]);
-					form.reset();
-					renderCart();
-					return;
-				}
 				const response = await fetch(orderUrl, {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
+					signal: controller.signal,
 					body: JSON.stringify({
-						name: formData.get("name"),
-						email: formData.get("email"),
-						phone: formData.get("phone"),
+						name: text("name"),
+						...(email ? { email } : {}),
+						phone,
+						...(messenger ? { messenger, messengerContact: messengerHandle || null } : {}),
+						...(contactNote ? { notes: contactNote } : {}),
+						source: location.href,
 						items: cart.map((item) => ({
 							crmId: item.crmId?.trim() || "",
 							quantity: item.quantity,
@@ -325,7 +440,7 @@ const orderApiUrl =
 						})),
 					}),
 				});
-				const result = await response.json();
+				const result = await readResponse(response);
 				if (!response.ok) {
 					const currentPrices =
 						isRecord(result) && isRecord(result.currentPrices)
@@ -356,25 +471,27 @@ const orderApiUrl =
 						statusElement.textContent = labels.priceChangedMessage;
 						return;
 					}
-					throw new Error(
-						isRecord(result) && typeof result.message === "string"
-							? result.message
-							: labels.errorMessage,
-					);
+					// Short messages from the CRM (4xx) are shown; 5xx details stay hidden.
+					const message = response.status < 500 ? serverMessage(result) : "";
+					statusElement.textContent = message || labels.errorMessage;
+					return;
 				}
 
 				saveCart([]);
 				form.reset();
+				messengerContact.hidden = true;
 				renderCart();
-				const orderCode =
-					isRecord(result) && typeof result.orderCode === "string" && labels.referenceLabel
-						? ` ${labels.referenceLabel} ${result.orderCode}`
-						: "";
+				const rawCode = isRecord(result) ? (result.orderCode ?? result.deal_id) : undefined;
+				const code = typeof rawCode === "string" || typeof rawCode === "number" ? String(rawCode) : "";
+				const orderCode = code && labels.referenceLabel ? ` ${labels.referenceLabel} ${code}` : "";
 				statusElement.textContent = `${labels.successMessage}${orderCode}`;
 			} catch (error) {
 				statusElement.textContent =
-					error instanceof Error && error.message ? error.message : labels.errorMessage;
+					error instanceof DOMException && error.name === "AbortError"
+						? labels.timeoutMessage
+						: labels.errorMessage;
 			} finally {
+				clearTimeout(timer);
 				submitButton.disabled = false;
 			}
 		});
@@ -506,6 +623,64 @@ const orderApiUrl =
 	.shop-cart__status {
 		min-height: 1.5em;
 		color: var(--color-text-secondary);
+	}
+
+	.shop-cart__messengers {
+		display: grid;
+		gap: 10px;
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.shop-cart__messengers legend {
+		margin-block-end: 10px;
+		padding: 0;
+		font-size: 14px;
+		font-weight: 500;
+	}
+
+	.shop-cart__messenger-options {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.shop-cart__form .shop-cart__messenger {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 14px;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-full);
+		background: var(--color-surface);
+		cursor: pointer;
+	}
+
+	.shop-cart__form .shop-cart__messenger:has(input:checked) {
+		border-color: var(--color-text);
+	}
+
+	.shop-cart__form .shop-cart__messenger:has(input:focus-visible) {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+
+	.shop-cart__form .shop-cart__messenger input {
+		width: auto;
+		min-height: 0;
+		margin: 0;
+		accent-color: var(--color-brand);
+	}
+
+	.shop-cart__messenger-contact[hidden] {
+		display: none;
+	}
+
+	.shop-cart__quantity-value {
+		min-width: 1.5ch;
+		text-align: center;
 	}
 
 	.shop-cart__honeypot {
