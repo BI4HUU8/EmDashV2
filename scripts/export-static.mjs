@@ -52,6 +52,23 @@ const noindexPaths = new Set(
 const localOriginPattern = /https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?/gi;
 
 const astroCli = join(projectRoot, "node_modules/astro/bin/astro.mjs");
+
+// Type-check first, so a schema change that broke a template stops the export
+// instead of shipping a broken page. SKIP_TYPECHECK=1 skips it.
+if (process.env.SKIP_TYPECHECK !== "1") {
+	console.log("Type-checking (astro check)…");
+	const check = spawnSync(process.execPath, [astroCli, "check"], {
+		cwd: projectRoot,
+		env: process.env,
+		stdio: "inherit",
+	});
+	if (check.error) throw check.error;
+	if (check.status !== 0) {
+		console.error("\n✖ Type check failed: fix the errors above, or run with SKIP_TYPECHECK=1 to export anyway.");
+		process.exit(check.status ?? 1);
+	}
+}
+
 const build = spawnSync(process.execPath, [astroCli, "build"], {
 	cwd: projectRoot,
 	env: { ...process.env, ...(siteUrl ? { SITE_URL: siteUrl } : {}) },
@@ -70,10 +87,22 @@ const llmsFile = join(clientDir, "llms.txt");
 
 await access(homePage);
 await access(llmsFile);
+// Build assets and media uploads the exported files link to. Only these are
+// copied: unreferenced uploads (drafts, replaced or deleted photos) stay local.
+const assetPaths = new Set();
+const assetPattern =
+	/\/_astro\/[A-Za-z0-9_./-]+|\/_emdash\/api\/media\/file\/[A-Za-z0-9_./-]+/g;
+function collectAssetPaths(text) {
+	for (const match of text.matchAll(assetPattern)) {
+		assetPaths.add(match[0]);
+	}
+}
+
 await rm(outputDir, { recursive: true, force: true });
 await mkdir(outputDir, { recursive: true });
 {
 	const llms = await readFile(llmsFile, "utf8");
+	collectAssetPaths(llms);
 	await writeFile(join(outputDir, "llms.txt"), siteUrl ? llms.replace(localOriginPattern, siteUrl) : llms);
 }
 
@@ -103,7 +132,6 @@ try {
 	if (error.code !== "ENOENT") throw error;
 }
 
-const assetPaths = new Set();
 const sitemapUrls = new Set();
 for (const page of pages) {
 	const destination = join(outputDir, relative(clientDir, page));
@@ -123,11 +151,7 @@ for (const page of pages) {
 		const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1];
 		if (canonical) sitemapUrls.add(canonical.replace(/&amp;/g, "&"));
 	}
-	const assetPattern =
-		/\/_astro\/[A-Za-z0-9_./-]+|\/_emdash\/api\/media\/file\/[A-Za-z0-9_./-]+/g;
-	for (const match of html.matchAll(assetPattern)) {
-		assetPaths.add(match[0]);
-	}
+	collectAssetPaths(html);
 }
 
 const exportDate = new Date().toISOString().slice(0, 10);
@@ -187,35 +211,6 @@ for (const assetPath of assetPaths) {
 	await mkdir(dirname(destination), { recursive: true });
 	await copyFile(resolvedSource, destination);
 	copiedAssets++;
-}
-
-async function findMediaFiles(directory) {
-	const files = [];
-	for (const entry of await readdir(directory, { withFileTypes: true })) {
-		const path = join(directory, entry.name);
-		if (entry.isDirectory()) {
-			files.push(...(await findMediaFiles(path)));
-		} else if (entry.isFile()) {
-			files.push(path);
-		}
-	}
-	return files;
-}
-
-try {
-	await access(uploadsDir);
-	for (const mediaFile of await findMediaFiles(uploadsDir)) {
-		const mediaPath = relative(uploadsDir, mediaFile);
-		if (mediaPath.split(sep).includes("..")) {
-			throw new Error(`Unsafe media path: ${mediaPath}`);
-		}
-		const destination = join(outputDir, "_emdash", "api", "media", "file", mediaPath);
-		await mkdir(dirname(destination), { recursive: true });
-		await copyFile(mediaFile, destination);
-		copiedAssets++;
-	}
-} catch (error) {
-	if (error.code !== "ENOENT") throw error;
 }
 
 for (const page of pages) {

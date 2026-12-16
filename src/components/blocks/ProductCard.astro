@@ -16,7 +16,7 @@ const available = isEnabled(in_stock);
 ---
 
 <article class="product-card">
-	<a class="product-card__media" href={`/shop/${product.id}`}>
+	<a class="product-card__media" href={`/shop/${product.id}`} tabindex="-1" aria-hidden="true">
 		{image ? (
 			<Image
 				image={image}

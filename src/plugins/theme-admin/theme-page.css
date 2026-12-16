@@ -2,6 +2,7 @@
    currentColor and the Kumo surface variables. */
 
 .tp {
+	container: tp-page / inline-size;
 	--tp-surface: var(--color-kumo-elevated, #fff);
 	--tp-sunken: var(--color-kumo-recessed, #f5f5f4);
 	--tp-line: var(--color-kumo-line, color-mix(in srgb, currentColor 12%, transparent));
@@ -255,6 +256,7 @@
 }
 
 .tp-colors {
+	container: tp-colors / inline-size;
 	border-radius: var(--tp-radius);
 	background: var(--tp-surface);
 	box-shadow: inset 0 0 0 1px var(--tp-line), var(--tp-shadow);
@@ -1503,7 +1505,9 @@
 	color: var(--p-onNightMuted);
 }
 
-@media (max-width: 980px) {
+/* Container queries, not media queries: the admin sidebar takes part of the
+   viewport, so the page's own width decides when the columns stack. */
+@container tp-page (max-width: 900px) {
 	.tp-columns {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -1513,15 +1517,27 @@
 	}
 }
 
-@media (max-width: 560px) {
+@container tp-colors (max-width: 460px) {
 	.tp-colors__head,
 	.tp-colors__row {
-		grid-template-columns: minmax(0, 1fr) 96px 96px 32px;
+		grid-template-columns: minmax(0, 1fr) 56px 56px 32px;
 		padding-inline: 10px 6px;
 	}
 
 	.tp-swatch__hex {
 		display: none;
+	}
+}
+
+@container tp-colors (max-width: 260px) {
+	.tp-colors__head,
+	.tp-colors__row {
+		grid-template-columns: 1fr 1fr 32px;
+	}
+
+	.tp-colors__head > :first-child,
+	.tp-colors__label {
+		grid-column: 1 / -1;
 	}
 }
 

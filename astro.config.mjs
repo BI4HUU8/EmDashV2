@@ -105,6 +105,8 @@ export default defineConfig({
 			database: sqlite({ url: "file:./data.db" }),
 			updateCheck: false,
 			admin: {
+				// Ship only the Ukrainian admin catalog (English is always included).
+				locales: ["uk"],
 				hiddenNavItems: ["bylines", "calendar", "comments", "widgets", "sections", "import"],
 			},
 			storage: local({

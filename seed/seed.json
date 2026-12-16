@@ -1553,8 +1553,8 @@
 	"collections": [
 		{
 			"slug": "pages",
-			"label": "Pages",
-			"labelSingular": "Page",
+			"label": "Сторінки",
+			"labelSingular": "Сторінка",
 			"urlPattern": "/{slug}",
 			"supports": ["drafts", "revisions", "preview", "seo"],
 			"fields": [

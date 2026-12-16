@@ -3,7 +3,9 @@ This is an EmDash site -- a CMS built on Astro with a full admin UI.
 ## Commands
 
 ```bash
-npm run dev              # Start the Astro dev server
+npm run dev              # Start the Astro dev server (127.0.0.1:4321) with the admin
+npm run typecheck        # astro check
+npm run export           # Type-check, build and export the static site to dist/shop-export
 npx emdash types      # Regenerate TypeScript types from a running site
 ```
 
@@ -18,7 +20,10 @@ The admin UI is at `http://localhost:4321/_emdash/admin`.
 | `seed/seed.json`         | Schema definition + demo content (collections, fields, taxonomies, menus, widgets) |
 | `emdash-env.d.ts`        | Generated types for collections (auto-regenerated on dev server start)             |
 | `src/layouts/Base.astro` | Base layout with EmDash wiring (menus, search, page contributions)                 |
-| `src/pages/`             | Astro pages -- all server-rendered                                                 |
+| `src/pages/`             | Astro pages -- prerendered by `npm run export` (`output: "static"`)                |
+| `scripts/export-static.mjs` | Static export: type check, build, URL rewrite, sitemap/robots, referenced media only |
+| `scripts/patch-emdash-admin.mjs` | `postinstall` patches to the EmDash admin bundle (pinned to EmDash 1.6.0)     |
+| `src/plugins/`           | `site-shop` (products, cart) and `site-theme` (Admin → Тема сайту) plugins         |
 
 ## Skills
 
@@ -36,11 +41,26 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 
 ## Rules
 
-- All content pages must be server-rendered (`output: "server"`). No `getStaticPaths()` for CMS content.
+- The site is exported as static HTML (`output: "static"` in `astro.config.mjs`, then `npm run export`). Dynamic CMS routes (`[slug].astro`, `shop/[slug].astro`, `shop/category/[slug].astro`) therefore use `getStaticPaths()` over published entries; a new page or product appears on the live site only after re-export. The admin and dev-only features (`Astro.locals.user`, edit links, redirects from renamed slugs, plugin API routes) exist only under `npm run dev`, never in the export.
 - Image fields are objects (`{ src, alt }`), not strings. Use `<Image image={...} />` from `"emdash/ui"`.
 - `entry.id` is the slug (for URLs). `entry.data.id` is the database ULID (for API calls like `getEntryTerms`).
 - When Astro's cache is enabled, pass content-query hints to `Astro.cache.set(cacheHint)`. Use the `WithCacheHint` variants for site settings, menus, taxonomies, and widget areas rendered by cached routes.
 - Taxonomy names in queries must match the seed's `"name"` field exactly (e.g., `"category"` not `"categories"`).
+
+## This project (overrides the template notes below)
+
+The sections after this one describe the original EmDash marketing template (demo company Halden). This site has moved on; where they disagree, this section wins.
+
+- **Site:** Auto Save, a Ukrainian used-car-parts shop. Site language and admin language are Ukrainian (`<html lang="uk">`). Write all copy in Ukrainian; no Russian words or Russian transliteration in slugs.
+- **Admin language:** `astro.config.mjs` ships only the `uk` admin catalog (`admin.locales`), and `scripts/patch-emdash-admin.mjs` makes Ukrainian the default whatever the browser's language (the language switcher's cookie still wins). Strings EmDash leaves untranslated go in `scripts/admin-uk-messages.json`.
+- **EmDash version is pinned** (`"emdash": "1.6.0"`): the admin patch checks the exact `@emdash-cms/admin` version. To upgrade, bump the version, then re-check every patch anchor in `scripts/patch-emdash-admin.mjs`.
+- **Collections:** `pages`, `products`, `product_categories`, `shop_orders`. Product pages are `/shop/{slug}` and render the blocks of the `product-template` page around the product. Category pages are `/shop/category/{slug}`.
+- **Special pages** (not public content, excluded from `[slug].astro`): `home` (rendered at `/`), `cart` (`/cart`, the Cart block), `footer` (its blocks and the `site_footer` settings block render in every page's footer; `/footer` is a noindex preview), `product-template`.
+- **Cart and orders:** the cart lives in `localStorage` (`src/utils/shop-cart.ts`, plus an inline copy in `ShopCart.astro`). Orders go from the browser straight to the external CRM URL in the `site-shop` plugin setting `orderApiUrl`, not to EmDash, so the static site needs no server.
+- **Theme:** Admin → Тема сайту (`src/plugins/theme-admin/`) is the one place to edit colours, fonts, shape, header, footer, top bar and custom CSS. The `site-theme` plugin is hidden from Plugins, and its auto-generated settings form shows the same page. The schema lives in `src/plugins/theme-settings.mjs`; `src/utils/theme.ts` validates the values and turns them into CSS variables. The admin page's layout uses container queries, because the admin sidebar takes part of the viewport.
+- **Extra blocks** beyond the twelve below: Steps, Team, Gallery, Bento, Timeline, Comparison, Quote, Cards, Banner, Video, Google Map, the shop blocks (`Shop*`, `ProductCards`) and the `site_footer` settings block. Add new block types through a file in `seed/migrations/` and apply it with `npx emdash seed <file> --no-content --on-conflict update`.
+- **Export:** `npm run export` runs `astro check` first (skip with `SKIP_TYPECHECK=1`), takes the public URL from `SITE_URL` or Admin → Settings, and copies only the media files the exported pages link to. Draft or demo pages listed in `NOINDEX_PATHS` get `noindex` and stay out of the sitemap.
+- **Product cards:** the photo link repeats the title link, so it carries `tabindex="-1" aria-hidden="true"`; keep one focusable link per card.
 
 ## This Template
 

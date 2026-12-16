@@ -22,7 +22,7 @@ const currency = normalizeCurrency(product?.data.currency);
 			<div class="container sheet-body">
 				{value.headline && <h2 class="section-headline shop-featured__heading">{value.headline}</h2>}
 				<div class="shop-featured__layout">
-					<a class="shop-featured__media" href={`/shop/${product.id}`}>
+					<a class="shop-featured__media" href={`/shop/${product.id}`} tabindex="-1" aria-hidden="true">
 						{product.data.image ? (
 							<Image image={product.data.image} alt={product.data.image.alt || product.data.title} sizes="(max-width: 800px) 100vw, 50vw" />
 						) : (

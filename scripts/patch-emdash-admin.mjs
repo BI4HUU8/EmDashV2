@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -114,6 +114,22 @@ function patchCatalog(locale, messagesPath) {
 	}
 }
 
+// The admin picks its language from the emdash-locale cookie, then the
+// browser's Accept-Language, so an English browser got English menus next to
+// the Ukrainian collection and plugin labels. Default to Ukrainian instead;
+// the language switcher still sets the cookie, which keeps priority.
+const localeConfigPath = resolve(adminDirectory, "dist/locales/config.js");
+const localeConfig = readFileSync(localeConfigPath, "utf8");
+const localeOriginal = '\tconst acceptLang = request.headers.get("accept-language") ?? "";';
+const localePatched = `\tif (SUPPORTED_LOCALE_CODES.has("uk")) return "uk";\n${localeOriginal}`;
+if (!localeConfig.includes(localePatched)) {
+	const count = localeConfig.split(localeOriginal).length - 1;
+	if (count !== 1) {
+		throw new Error(`Admin locale patch anchor found ${count} times; review scripts/patch-emdash-admin.mjs.`);
+	}
+	writeFileSync(localeConfigPath, localeConfig.replace(localeOriginal, localePatched));
+}
+
 // "Тема сайту" is the site-theme plugin's admin page. The plugin is part of
 // the site, not an optional add-on, so it is hidden from Plugins and its page
 // sits with Menus in the sidebar instead of under the Plugins heading.
@@ -129,7 +145,15 @@ const appPatches = [
 		"const { data: plugins, isLoading, error } = useQuery({\n\t\tqueryKey: [\"plugins\"],\n\t\tqueryFn: fetchPlugins\n\t});",
 		`const { data: allPlugins, isLoading, error } = useQuery({\n\t\tqueryKey: ["plugins"],\n\t\tqueryFn: fetchPlugins\n\t});\n\tconst plugins = allPlugins?.filter((plugin) => !${JSON.stringify(HIDDEN_PLUGINS)}.includes(plugin.id));`,
 	],
+	[
+		// One place to edit the theme: the auto-generated settings form of a
+		// hidden plugin (still reachable by URL or the command palette) shows
+		// the plugin's own page (Тема сайту) instead.
+		"\tconst { pluginId } = useParams$1({ from: \"/_admin/plugins-manager/$pluginId/settings\" });\n\treturn /* @__PURE__ */ jsx(PluginSettings, { pluginId });",
+		`\tconst { pluginId } = useParams$1({ from: "/_admin/plugins-manager/$pluginId/settings" });\n\tconst HiddenPluginPage = usePluginPage(pluginId, "/");\n\tif (${JSON.stringify(HIDDEN_PLUGINS)}.includes(pluginId) && HiddenPluginPage) return /* @__PURE__ */ jsx(HiddenPluginPage, {});\n\treturn /* @__PURE__ */ jsx(PluginSettings, { pluginId });`,
+	],
 ];
+const appBefore = app;
 for (const [original, patched] of appPatches) {
 	if (app.includes(patched)) continue;
 	const count = app.split(original).length - 1;
@@ -138,7 +162,13 @@ for (const [original, patched] of appPatches) {
 	}
 	app = app.replace(original, patched);
 }
-writeFileSync(appPath, app);
+if (app !== appBefore) {
+	writeFileSync(appPath, app);
+	// Vite serves the admin from its pre-bundled copy in node_modules/.vite and
+	// does not notice edits inside node_modules: drop it, so the next
+	// `npm run dev` re-bundles the patched admin.
+	rmSync(resolve(root, "node_modules/.vite"), { recursive: true, force: true });
+}
 
 
 // The dev-bypass login (README) re-applies seed/seed.json on every visit.
