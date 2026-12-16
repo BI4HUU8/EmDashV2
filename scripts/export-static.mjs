@@ -193,6 +193,10 @@ const imageSizes = new Map([
 	["440x440", "cover"],
 	["1000x1000", "cover"],
 ]);
+// Stylesheets and scripts pull in more files: fonts and images through url(),
+// other chunks through "./chunk.js" imports. The set grows while it is walked,
+// so files they reference are copied too.
+const relativeReferencePattern = /["'(]\.\/([A-Za-z0-9_.-]+\.[A-Za-z0-9]+)(?=[?#"')])/g;
 for (const assetPath of assetPaths) {
 	const relativeAssetPath = assetPath.slice(1);
 	if (relativeAssetPath.split("/").includes("..")) {
@@ -209,7 +213,18 @@ for (const assetPath of assetPaths) {
 		throw new Error(`Asset path escapes its source directory: ${assetPath}`);
 	}
 	await mkdir(dirname(destination), { recursive: true });
-	await copyFile(resolvedSource, destination);
+	if (/^\/_astro\/.+\.(?:css|js|mjs)$/.test(assetPath)) {
+		let text = await readFile(resolvedSource, "utf8");
+		if (siteUrl) text = text.replace(localOriginPattern, siteUrl);
+		collectAssetPaths(text);
+		const assetDir = assetPath.slice(0, assetPath.lastIndexOf("/") + 1);
+		for (const match of text.matchAll(relativeReferencePattern)) {
+			assetPaths.add(`${assetDir}${match[1]}`);
+		}
+		await writeFile(destination, text);
+	} else {
+		await copyFile(resolvedSource, destination);
+	}
 	copiedAssets++;
 }
 

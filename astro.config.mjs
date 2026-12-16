@@ -24,7 +24,9 @@ export default defineConfig({
 		mode: "standalone",
 	}),
 	build: {
-		inlineStylesheets: "always",
+		// "auto" inlines only small stylesheets; the shared block CSS stays in
+		// cached /_astro/*.css files instead of being repeated in every page.
+		inlineStylesheets: "auto",
 	},
 	image: {
 		layout: "constrained",
