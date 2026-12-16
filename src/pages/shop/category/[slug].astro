@@ -6,6 +6,7 @@ import Base from "../../../layouts/Base.astro";
 import ProductCards from "../../../components/blocks/ProductCards.astro";
 import { isEnabled } from "../../../utils/shop";
 import { resolvePublicSiteUrl } from "../../../utils/site";
+import { breadcrumbList } from "../../../utils/structured-data";
 
 export async function getStaticPaths() {
 	const { entries, error } = await getEmDashCollection("product_categories", {
@@ -43,6 +44,10 @@ const seo = getSeoMeta(category, {
 	siteUrl,
 	path: `/shop/category/${category.id}`,
 });
+const breadcrumbs = breadcrumbList(
+	[{ name: "Головна", path: "/" }, { name: category.data.title }],
+	siteUrl,
+);
 ---
 
 <Base
@@ -52,6 +57,7 @@ const seo = getSeoMeta(category, {
 	image={seo.ogImage}
 	canonical={seo.canonical}
 	robots={seo.robots}
+	structuredData={breadcrumbs}
 >
 	<section class="section">
 		<div class="container">

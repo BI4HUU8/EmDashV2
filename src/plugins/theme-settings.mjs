@@ -83,8 +83,7 @@ export const RADIUS_PRESETS = {
 export const HEADER_VARIANTS = {
 	glass: "Скляна плаваюча капсула (стандарт)",
 	solid: "Суцільна смуга на всю ширину",
-	centered: "Логотип по центру, меню під ним",
-	minimal: "Мінімальний, без фону",
+	minimal: "Мінімальний, напівпрозорий з розмиттям",
 	night: "Темна капсула",
 };
 

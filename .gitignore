@@ -4,3 +4,7 @@ dist/
 .env
 .env.*
 data.db*
+
+# Local backups and scratch files
+*.bak-*
+оиоло/

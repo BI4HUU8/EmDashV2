@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        ". \"$HOME/.config/nvm/nvm.sh\" && npm run dev"
+      ],
+      "port": 4321
+    }
+  ]
+}

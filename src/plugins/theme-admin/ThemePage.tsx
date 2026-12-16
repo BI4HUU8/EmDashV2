@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { THEME_COLOR_TOKENS, themeSettingsSchema } from "../theme-settings.mjs";
+import { FOOTER_VARIANTS, HEADER_VARIANTS, THEME_COLOR_TOKENS, themeSettingsSchema } from "../theme-settings.mjs";
 import { ColorPicker } from "./ColorPicker";
 import { contrast, cssToHex } from "./colors";
 import { readColorDefaults } from "./css-defaults";
@@ -57,8 +57,9 @@ function normalize(values: Record<string, unknown>): Values {
 		result[key] = typeof value === typeof fallback ? (value as string | number | boolean) : fallback;
 	}
 	// Select fields reject an empty string, so start from the real defaults.
-	result.headerStyle ||= "glass";
-	result.footerStyle ||= "columns";
+	// A removed variant (such as "centered") falls back to the default, as on the site.
+	if (!Object.hasOwn(HEADER_VARIANTS, String(result.headerStyle))) result.headerStyle = "glass";
+	if (!Object.hasOwn(FOOTER_VARIANTS, String(result.footerStyle))) result.footerStyle = "columns";
 	result.topbarStyle ||= "sunken";
 	return result;
 }

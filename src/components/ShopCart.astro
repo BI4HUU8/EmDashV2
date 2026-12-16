@@ -304,6 +304,13 @@ const orderApiUrl =
 			submitButton.disabled = true;
 			try {
 				const formData = new FormData(form);
+				// Honeypot: bots fill the hidden field; pretend success without sending.
+				if (formData.get("website")) {
+					saveCart([]);
+					form.reset();
+					renderCart();
+					return;
+				}
 				const response = await fetch(orderUrl, {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
@@ -311,22 +318,11 @@ const orderApiUrl =
 						name: formData.get("name"),
 						email: formData.get("email"),
 						phone: formData.get("phone"),
-						website: formData.get("website"),
-						items: cart.map((item) => {
-							const productId = item.productId?.trim() || undefined;
-							const crmId = item.crmId?.trim() || undefined;
-							// id: the CRM product ID when set, otherwise the product's own ID.
-							const id = crmId || productId;
-							return {
-								...(id ? { id } : {}),
-								...(productId ? { productId } : {}),
-								...(crmId ? { crmId } : {}),
-								slug: item.productSlug,
-								currency: currencyOf(item),
-								quantity: item.quantity,
-								unitPriceMinor: item.priceMinor,
-							};
-						}),
+						items: cart.map((item) => ({
+							crmId: item.crmId?.trim() || "",
+							quantity: item.quantity,
+							fullSlug: `/shop/${item.productSlug}`,
+						})),
 					}),
 				});
 				const result = await response.json();

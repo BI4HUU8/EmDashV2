@@ -8,6 +8,7 @@ import { createPublicPageContext } from "emdash/page";
 import { resolvePublicSiteUrl, resolveSiteIdentity } from "../utils/site";
 import { getSiteTheme } from "../utils/theme";
 import { getSocialLinks, linkIcon } from "../utils/social";
+import { organizationGraph, toJsonLd } from "../utils/structured-data";
 import "../styles/tokens.css";
 import "../styles/theme.css";
 import "../styles/layout-variants.css";
@@ -19,12 +20,24 @@ interface Props {
 	image?: string | null;
 	canonical?: string | null;
 	robots?: string | null;
-	structuredData?: Record<string, unknown> | null;
+	/** One JSON-LD node or several; they are merged into one @graph. */
+	structuredData?: Record<string, unknown> | (Record<string, unknown> | null)[] | null;
+	/** Add Organization/Store and WebSite markup (the home page). */
+	organization?: boolean;
 	content?: { collection: string; id: string; slug?: string | null };
 }
 
-const { title, pageTitle, description, image, canonical, robots, structuredData, content } =
-	Astro.props;
+const {
+	title,
+	pageTitle,
+	description,
+	image,
+	canonical,
+	robots,
+	structuredData,
+	organization,
+	content,
+} = Astro.props;
 const [
 	settingsResult,
 	menuResult,
@@ -123,9 +136,21 @@ const pageCtx = createPublicPageContext({
 	seo: { ogImage: image, robots },
 	siteName: siteTitle,
 });
-const structuredDataJson = structuredData
-	? JSON.stringify(structuredData).replace(/</g, "\\u003c")
-	: null;
+const structuredDataJson = toJsonLd([
+	...(Array.isArray(structuredData) ? structuredData : [structuredData]),
+	...(organization
+		? organizationGraph({
+				siteUrl,
+				name: siteTitle,
+				description: siteTagline,
+				logoUrl: siteLogo?.url,
+				phone: siteTheme.topbar?.phone?.label,
+				email: siteTheme.topbar?.email?.label,
+				address: siteTheme.topbar?.address,
+				sameAs: socialLinks.map((link) => link.url),
+			})
+		: []),
+]);
 
 const isLoggedIn = !!Astro.locals.user;
 const hasMenuPanel = navLinks.length > 0 || panelButtons.length > 0 || isLoggedIn;

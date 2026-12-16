@@ -374,23 +374,6 @@ export interface PageContentMarketingVideoV1Block {
 
 export type PageContentMarketingVideoBlock = PageContentMarketingVideoV1Block;
 
-export interface PageContentMarketingMapV1Block {
-  _type: "marketing_map";
-  _version: 1;
-  _key: string;
-  "headline"?: string | null;
-  "subheadline"?: string | null;
-  "eyebrow"?: string | null;
-  "address": string;
-  "details"?: string | null;
-  "zoom"?: number | null;
-  "embed_code"?: string | null;
-  "link_label"?: string | null;
-  "anchor_id"?: string | null;
-}
-
-export type PageContentMarketingMapBlock = PageContentMarketingMapV1Block;
-
 export interface PageContentShopCartV1Block {
   _type: "shop_cart";
   _version: 1;
@@ -434,7 +417,24 @@ export interface PageContentSiteFooterV1Block {
 
 export type PageContentSiteFooterBlock = PageContentSiteFooterV1Block;
 
-export type PageContentBlock = PageContentMarketingHeroBlock | PageContentMarketingFeaturesBlock | PageContentMarketingTestimonialsBlock | PageContentMarketingPricingBlock | PageContentMarketingFaqBlock | PageContentMarketingLogosBlock | PageContentMarketingSplitBlock | PageContentMarketingStatsBlock | PageContentMarketingCtaBlock | PageContentMarketingContactBlock | PageContentMarketingTextBlock | PageContentMarketingCodeBlock | PageContentShopProductsBlock | PageContentShopCategoriesBlock | PageContentShopFeaturedBlock | PageContentShopBenefitsBlock | PageContentShopPromoBlock | PageContentShopProductDetailBlock | PageContentMarketingStepsBlock | PageContentMarketingTeamBlock | PageContentMarketingGalleryBlock | PageContentMarketingBentoBlock | PageContentMarketingTimelineBlock | PageContentMarketingComparisonBlock | PageContentMarketingQuoteBlock | PageContentMarketingCardsBlock | PageContentMarketingBannerBlock | PageContentMarketingVideoBlock | PageContentMarketingMapBlock | PageContentShopCartBlock | PageContentSiteFooterBlock;
+export interface PageContentMarketingMapV1Block {
+  _type: "marketing_map";
+  _version: 1;
+  _key: string;
+  "headline"?: string | null;
+  "subheadline"?: string | null;
+  "eyebrow"?: string | null;
+  "address": string;
+  "details"?: string | null;
+  "zoom"?: number | null;
+  "embed_code"?: string | null;
+  "link_label"?: string | null;
+  "anchor_id"?: string | null;
+}
+
+export type PageContentMarketingMapBlock = PageContentMarketingMapV1Block;
+
+export type PageContentBlock = PageContentMarketingHeroBlock | PageContentMarketingFeaturesBlock | PageContentMarketingTestimonialsBlock | PageContentMarketingPricingBlock | PageContentMarketingFaqBlock | PageContentMarketingLogosBlock | PageContentMarketingSplitBlock | PageContentMarketingStatsBlock | PageContentMarketingCtaBlock | PageContentMarketingContactBlock | PageContentMarketingTextBlock | PageContentMarketingCodeBlock | PageContentShopProductsBlock | PageContentShopCategoriesBlock | PageContentShopFeaturedBlock | PageContentShopBenefitsBlock | PageContentShopPromoBlock | PageContentShopProductDetailBlock | PageContentMarketingStepsBlock | PageContentMarketingTeamBlock | PageContentMarketingGalleryBlock | PageContentMarketingBentoBlock | PageContentMarketingTimelineBlock | PageContentMarketingComparisonBlock | PageContentMarketingQuoteBlock | PageContentMarketingCardsBlock | PageContentMarketingBannerBlock | PageContentMarketingVideoBlock | PageContentShopCartBlock | PageContentSiteFooterBlock | PageContentMarketingMapBlock;
 
 export interface Page {
   id: string;

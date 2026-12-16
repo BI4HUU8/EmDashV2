@@ -1,10 +1,19 @@
 ---
-import { decodeSlug, getEmDashCollection, getEmDashEntry, getSeoMeta, getSiteSettings } from "emdash";
+import {
+	decodeSlug,
+	getEmDashCollection,
+	getEmDashEntry,
+	getEmDashReferences,
+	getSeoMeta,
+	getSiteSettings,
+} from "emdash";
+import type { ProductCategory } from "../../../emdash-env";
 import Base from "../../layouts/Base.astro";
 import MarketingBlocks from "../../components/MarketingBlocks.astro";
 import ShopProductDetail from "../../components/ShopProductDetail.astro";
 import { isEnabled, normalizeCurrency, toMinorUnits } from "../../utils/shop";
 import { resolvePublicSiteUrl } from "../../utils/site";
+import { breadcrumbList } from "../../utils/structured-data";
 
 export async function getStaticPaths() {
 	const { entries, error } = await getEmDashCollection("products", {
@@ -53,8 +62,25 @@ const imageSource = product.data.image?.src
 const productImage = imageSource
 	? new URL(imageSource, siteUrl).href
 	: undefined;
+// The product's first category, for the Головна › Категорія › Товар trail.
+const { entries: productCategories } = await getEmDashReferences<ProductCategory>(
+	"products",
+	product.id,
+	"category",
+	{ limit: 1 },
+);
+const productCategory = productCategories?.[0];
+const breadcrumbs = breadcrumbList(
+	[
+		{ name: "Головна", path: "/" },
+		...(productCategory
+			? [{ name: productCategory.data.title, path: `/shop/category/${encodeURIComponent(productCategory.id)}` }]
+			: []),
+		{ name: product.data.title },
+	],
+	siteUrl,
+);
 const productStructuredData = {
-	"@context": "https://schema.org",
 	"@type": "Product",
 	name: product.data.title,
 	description: product.data.description || undefined,
@@ -82,7 +108,7 @@ const productStructuredData = {
 	image={seo.ogImage}
 	canonical={seo.canonical}
 	robots={seo.robots}
-	structuredData={productStructuredData}
+	structuredData={[productStructuredData, breadcrumbs]}
 >
 	<div class="page-blocks" {...(templatePage ? templatePage.edit.content : {})}>
 		{templateBlocks.length > 0 ? (

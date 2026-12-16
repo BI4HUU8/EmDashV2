@@ -1,0 +1,315 @@
+{
+  "collections": [
+    {
+      "slug": "pages",
+      "label": "Pages",
+      "labelSingular": "Page",
+      "supports": [
+        "drafts",
+        "revisions",
+        "preview",
+        "seo"
+      ],
+      "hidden": false,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Назва",
+          "type": "string",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "blocks",
+          "required": false,
+          "unique": false,
+          "validation": {
+            "allowedTypes": [
+              "marketing_hero",
+              "marketing_features",
+              "marketing_testimonials",
+              "marketing_pricing",
+              "marketing_faq",
+              "marketing_logos",
+              "marketing_split",
+              "marketing_stats",
+              "marketing_cta",
+              "marketing_contact",
+              "marketing_text",
+              "marketing_code",
+              "shop_products",
+              "shop_categories",
+              "shop_featured",
+              "shop_benefits",
+              "shop_promo",
+              "shop_product_detail",
+              "marketing_steps",
+              "marketing_team",
+              "marketing_gallery",
+              "marketing_bento",
+              "marketing_timeline",
+              "marketing_comparison",
+              "marketing_quote",
+              "marketing_cards",
+              "marketing_banner",
+              "marketing_video",
+              "shop_cart",
+              "site_footer",
+              "marketing_map"
+            ],
+            "retiredTypes": [],
+            "minItems": 0,
+            "maxItems": 40
+          }
+        }
+      ]
+    },
+    {
+      "slug": "product_categories",
+      "label": "Категорії товарів",
+      "labelSingular": "Категорія товару",
+      "icon": "squares-four",
+      "supports": [
+        "drafts",
+        "preview"
+      ],
+      "hidden": false,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Назва категорії",
+          "type": "string",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "description",
+          "label": "Опис",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "slug": "image",
+          "label": "Зображення категорії",
+          "type": "image",
+          "required": false,
+          "unique": false
+        },
+        {
+          "slug": "products",
+          "label": "Товари",
+          "type": "reference",
+          "required": false,
+          "unique": false,
+          "validation": {
+            "relation": "product_categories_products",
+            "relationSide": "parent",
+            "targetCollection": "products"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "products",
+      "label": "Товари",
+      "labelSingular": "Товар",
+      "icon": "shopping-cart",
+      "supports": [
+        "drafts",
+        "revisions",
+        "preview",
+        "seo"
+      ],
+      "hidden": false,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Назва товару",
+          "type": "string",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "sku",
+          "label": "Артикул",
+          "type": "string",
+          "required": false,
+          "unique": false
+        },
+        {
+          "slug": "price_uah",
+          "label": "Ціна (в обраній валюті)",
+          "type": "number",
+          "required": true,
+          "unique": false,
+          "validation": {
+            "min": 0.01
+          }
+        },
+        {
+          "slug": "compare_at_uah",
+          "label": "Стара ціна (та сама валюта, необов'язково)",
+          "type": "number",
+          "required": false,
+          "unique": false,
+          "validation": {
+            "min": 0
+          }
+        },
+        {
+          "slug": "description",
+          "label": "Опис",
+          "type": "text",
+          "required": false,
+          "unique": false
+        },
+        {
+          "slug": "image",
+          "label": "Фото товару",
+          "type": "image",
+          "required": false,
+          "unique": false
+        },
+        {
+          "slug": "active",
+          "label": "Показувати в магазині",
+          "type": "boolean",
+          "required": false,
+          "unique": false,
+          "defaultValue": true
+        },
+        {
+          "slug": "in_stock",
+          "label": "В наявності",
+          "type": "boolean",
+          "required": false,
+          "unique": false,
+          "defaultValue": true
+        },
+        {
+          "slug": "category",
+          "label": "Категорія товару",
+          "type": "reference",
+          "required": false,
+          "unique": false,
+          "validation": {
+            "relation": "product_categories_products",
+            "relationSide": "child",
+            "targetCollection": "product_categories"
+          }
+        },
+        {
+          "slug": "gallery",
+          "label": "Додаткові фото товару",
+          "type": "repeater",
+          "required": false,
+          "unique": false,
+          "validation": {
+            "minItems": 0,
+            "maxItems": 12,
+            "subFields": [
+              {
+                "slug": "image",
+                "label": "Фото",
+                "type": "image",
+                "required": true
+              },
+              {
+                "slug": "alt",
+                "label": "Опис зображення",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "slug": "crm_id",
+          "label": "ID товару в CRM (необов'язково)",
+          "type": "string",
+          "required": false,
+          "unique": false
+        },
+        {
+          "slug": "currency",
+          "label": "Валюта",
+          "type": "select",
+          "required": true,
+          "unique": false,
+          "defaultValue": "UAH",
+          "validation": {
+            "options": [
+              "UAH",
+              "USD"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "shop_orders",
+      "label": "Замовлення",
+      "labelSingular": "Замовлення",
+      "icon": "receipt",
+      "supports": [
+        "drafts"
+      ],
+      "hidden": false,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Замовлення",
+          "type": "string",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "customer_name",
+          "label": "Ім'я клієнта",
+          "type": "string",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "customer_email",
+          "label": "Email клієнта",
+          "type": "string",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "customer_phone",
+          "label": "Телефон клієнта",
+          "type": "string",
+          "required": false,
+          "unique": false
+        },
+        {
+          "slug": "items",
+          "label": "Товари замовлення",
+          "type": "json",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "total_uah",
+          "label": "Сума (грн)",
+          "type": "number",
+          "required": true,
+          "unique": false
+        },
+        {
+          "slug": "order_status",
+          "label": "Статус замовлення",
+          "type": "string",
+          "required": false,
+          "unique": false,
+          "defaultValue": "new"
+        }
+      ]
+    }
+  ],
+  "version": "4b9376ac50c7f089"
+}

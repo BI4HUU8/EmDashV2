@@ -3,7 +3,7 @@
 
   Every variant keeps the markup, menu script and theme switch from
   Base.astro and changes only the look, through a class on the element:
-  .header--{glass|solid|centered|minimal|night} on .site-header and
+  .header--{glass|solid|minimal|night} on .site-header and
   .footer--{columns|simple|night} on .site-footer. Pick one in
   Admin → Тема сайту.
 
@@ -190,60 +190,16 @@
 	inset-inline: calc(var(--gutter) * -1 + 8px);
 }
 
-/* ---------- Header: centred logo, links below ---------- */
+/* ---------- Header: minimal, translucent bar ---------- */
 
-.site-header.header--centered .nav {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-	grid-template-areas:
-		". logo actions"
-		"links links links";
-	row-gap: 4px;
-	height: auto;
-	padding-block: 10px 12px;
-	padding-inline: 16px 10px;
-	border-radius: var(--radius-sheet);
-}
-
-.site-header.header--centered .nav__logo {
-	grid-area: logo;
-	justify-self: center;
-}
-
-.site-header.header--centered .nav__links {
-	grid-area: links;
-	justify-content: center;
-	flex-wrap: wrap;
-	row-gap: 6px;
-}
-
-.site-header.header--centered .nav__actions {
-	grid-area: actions;
-	justify-self: end;
-	margin-inline-start: 0;
-}
-
-/* Narrow screens move the links into the menu, so the bar returns to one row. */
-@media (max-width: 960px) {
-	.site-header.header--centered .nav {
-		display: flex;
-		height: 60px;
-		padding-block: 0;
-		padding-inline-start: 20px;
-		border-radius: var(--radius-full);
-	}
-
-	.site-header.header--centered .nav__actions {
-		margin-inline-start: auto;
-	}
-}
-
-/* ---------- Header: minimal, no surface ---------- */
-
+/* Full-width bar at 50% of the page colour; what scrolls under it blurs. */
 .site-header.header--minimal {
-	position: relative;
-	padding-block-start: 20px;
+	padding-block: 8px;
 	padding-inline: 0;
+	background: color-mix(in srgb, var(--color-bg) 50%, transparent);
+	-webkit-backdrop-filter: saturate(1.4) blur(16px);
+	backdrop-filter: saturate(1.4) blur(16px);
+	pointer-events: auto;
 }
 
 .site-header.header--minimal .nav {

@@ -32,6 +32,7 @@ const seoTitle = page ? getContentSeo(page)?.title || undefined : undefined;
 	image={seo?.ogImage}
 	canonical={seo?.canonical}
 	robots={seo?.robots}
+	organization
 	content={page ? { collection: "pages", id: page.data.id, slug: page.id } : undefined}
 >
 	{
